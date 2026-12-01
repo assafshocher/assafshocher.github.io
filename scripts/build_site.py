@@ -57,7 +57,11 @@ def shell(page,title,body,math=False):
   metadata+='<script type="application/ld+json">'+json.dumps(person,ensure_ascii=False)+'</script>'
  analytics='''<script async src="https://www.googletagmanager.com/gtag/js?id=G-RJZCBKSFRX"></script><script>if(location.hostname==='assafshocher.github.io'){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RJZCBKSFRX');}</script>'''
  math_assets=f'<link rel="stylesheet" href="{prefix}assets/katex/katex.min.css"><script defer src="{prefix}assets/katex/katex.min.js"></script><script defer src="{prefix}assets/katex/auto-render.min.js"></script>' if math else ''
- html=f'''<!doctype html><html lang="en" data-page="{page}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{metadata}{analytics}<meta name="theme-color" content="#ffffff"><title>{e(title)}</title><link rel="icon" href="{prefix}favicon.ico?v={icon_version}" sizes="16x16 32x32 48x48 64x64 256x256" type="image/x-icon"><link rel="icon" href="{prefix}favicon.svg?v={icon_version}" sizes="any" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png?v={icon_version}" sizes="180x180"><link rel="stylesheet" href="{prefix}style.css?v={style_version}">{math_assets}<script defer src="{prefix}site.js?v={script_version}"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{prefix}index.html"><img class="brand-mark" src="{prefix}assets/a-mark.svg?v={icon_version}" alt="" aria-hidden="true" width="52" height="52">Assaf Shocher</a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" type="button">Menu</button><nav class="nav" id="main-nav" aria-label="Main navigation">{nav}</nav></div></header><main id="main" class="wrap">{body}</main><footer class="site-footer"><div class="wrap footer-inner"><span>Assaf Shocher · Technion</span></div></footer></body></html>'''
+ page_styles=''
+ if page=='other':
+  other_version=hashlib.sha256((root/'other'/'other.css').read_bytes()).hexdigest()[:10]
+  page_styles=f'<link rel="stylesheet" href="other.css?v={other_version}">'
+ html=f'''<!doctype html><html lang="en" data-page="{page}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{metadata}{analytics}<meta name="theme-color" content="#ffffff"><title>{e(title)}</title><link rel="icon" href="{prefix}favicon.ico?v={icon_version}" sizes="16x16 32x32 48x48 64x64 256x256" type="image/x-icon"><link rel="icon" href="{prefix}favicon.svg?v={icon_version}" sizes="any" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png?v={icon_version}" sizes="180x180"><link rel="stylesheet" href="{prefix}style.css?v={style_version}">{math_assets}{page_styles}<script defer src="{prefix}site.js?v={script_version}"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{prefix}index.html"><img class="brand-mark" src="{prefix}assets/a-mark.svg?v={icon_version}" alt="" aria-hidden="true" width="52" height="52">Assaf Shocher</a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" type="button">Menu</button><nav class="nav" id="main-nav" aria-label="Main navigation">{nav}</nav></div></header><main id="main" class="wrap">{body}</main><footer class="site-footer"><div class="wrap footer-inner"><span>Assaf Shocher · Technion</span></div></footer></body></html>'''
  dest=root/'index.html' if page=='home' else root/page/'index.html'
  dest.parent.mkdir(exist_ok=True)
  dest.write_text(html)
@@ -133,21 +137,62 @@ group=f'''<div class="simple-page"><header class="page-heading"><h1>Group</h1><p
 shell('group','Group — Assaf Shocher',group)
 teaching='''<div class="simple-page"><header class="page-heading"><h1>Teaching</h1></header><article class="content-card course-card"><a class="course-teaser" href="https://assafshocher.github.io/mcv/winter2026-27/" aria-label="Modern Computer Vision Winter 2026–27 course website"><img src="../assets/mcv-teaser.png" alt="From light to understanding: the computer vision pipeline" width="3910" height="1088" loading="lazy"></a><div class="card-content"><h2 class="card-title"><a href="https://assafshocher.github.io/mcv/winter2026-27/">Modern Computer Vision (MCV) — Winter 2026–27</a></h2><p class="card-details">00970202 · Technion · Faculty of Data and Decision Sciences</p></div></article><article class="content-card course-card" style="margin-top:20px"><a class="course-teaser" href="https://assafshocher.github.io/mcv/" aria-label="Modern Computer Vision Spring 2026 course website"><img src="../assets/mcv-teaser.png" alt="From light to understanding: the computer vision pipeline" width="3910" height="1088" loading="lazy"></a><div class="card-content"><h2 class="card-title"><a href="https://assafshocher.github.io/mcv/">Modern Computer Vision (MCV) — Spring 2026</a></h2><p class="card-details">00970202 · Technion · Faculty of Data and Decision Sciences</p></div></article><article class="content-card course-card" style="margin-top:20px"><a class="course-teaser" href="https://assafshocher.github.io/ddl/" aria-label="Deep Deep Learning Spring 2027 course website"><img src="../ddl/assets/neural-math.webp" alt="The mathematics inside a neural network: curved geometry, a tangent plane and a loss landscape" width="1983" height="793" loading="lazy"></a><div class="card-content"><h2 class="card-title"><a href="https://assafshocher.github.io/ddl/">Deep Deep Learning (DDL) — Spring 2027</a></h2><p class="card-details">Student-led graduate seminar · Technion · Faculty of Data and Decision Sciences</p><p class="card-details"><strong>Under construction</strong></p></div></article></div>'''
 shell('teaching','Teaching — Assaf Shocher',teaching)
-pptimeline_tool = '''<li class="imspect-tool" id="pptimeline">
-  <div class="imspect-copy">
-    <h3 style="font-size:16px;font-weight:550"><a class="game-link" href="https://github.com/assafshocher/pptimeline"><img class="game-icon" src="../assets/pptimeline-icon.png" alt="" width="52" height="52"><span>PPTimeline</span></a></h3>
-    <p>Edit a PowerPoint slide as it looks after each click. Drag an object to set its motion path, add one to give it an entrance, or delete it to give it an exit. The saved slide plays in PowerPoint using native animations.</p>
-    <p class="imspect-downloads"><a class="paper-button" href="https://github.com/assafshocher/pptimeline/releases">Downloads</a> <a class="paper-button" href="https://github.com/assafshocher/pptimeline">GitHub source</a></p>
-  </div>
-  <figure class="imspect-video">
-    <video controls playsinline preload="metadata" width="1920" height="1080" poster="../assets/pptimeline-poster.jpg" aria-label="PPTimeline usage walkthrough" aria-describedby="pptimeline-video-caption">
-      <source src="../assets/pptimeline-daylight-dispatch.mp4" type="video/mp4">
-      <a href="../assets/pptimeline-daylight-dispatch.mp4">Download the PPTimeline walkthrough</a>.
-    </video>
-    <figcaption id="pptimeline-video-caption">Daylight dispatch · 1:01 · Build a six-click animation in PowerPoint with PPTimeline 2.7.4.</figcaption>
-  </figure>
-</li>'''
-other='''<div class="simple-page"><header class="page-heading"><h1>Other</h1><p>Tools, experiments, and games.</p></header><section aria-labelledby="tools-heading" style="margin-bottom:3rem"><h2 id="tools-heading">Tools</h2><ul class="simple-list tools-list">''' + pptimeline_tool + '''<li class="imspect-tool"><div class="imspect-copy"><h3 style="font-size:16px;font-weight:550"><a class="game-link" href="https://github.com/assafshocher/Imspect"><img class="game-icon" src="../assets/imspect-icon-v3.png" alt="" width="52" height="52"><span>Imspect</span></a></h3><p>A desktop app for inspecting and comparing images on macOS and Windows. Synchronized split, flicker, and wipe views; pixel values, quality metrics, histograms, and image editing.</p><p class="imspect-downloads"><a class="paper-button" href="../assets/Imspect-0.2.2.dmg">Download for macOS</a> <a class="paper-button" href="https://github.com/assafshocher/Imspect/releases/download/v0.3.1-windows/Imspect-0.3.1-Windows-x64-Setup.exe">Download for Windows</a> <a class="paper-button" href="https://github.com/assafshocher/Imspect">GitHub source</a></p><p>macOS 13 or later · Apple Silicon<br>Windows 10 or 11 · x64</p></div><figure class="imspect-video"><video controls playsinline preload="metadata" width="1920" height="1080" poster="../assets/imspect-usage-poster-v3.jpg" aria-label="Imspect usage walkthrough" aria-describedby="imspect-video-caption"><source src="../assets/imspect-usage-v3.mp4" type="video/mp4"><a href="../assets/imspect-usage-v3.mp4">Download the Imspect usage video</a>.</video><figcaption id="imspect-video-caption">Imspect in action · 1:20 · split, flicker, wipe, and editing</figcaption></figure></li><li><h3 style="font-size:16px;font-weight:550"><a class="game-link" href="../pia/"><img class="game-icon" src="../pia/pia-professor.png" alt="" width="52" height="52"><span>PIA</span></a></h3><p>Principal Investigator’s Assistant. A research workspace connecting people, projects, and deadlines, with an optional AI connection.</p><p><a href="../pia/">Try the demo</a> · <a href="https://github.com/assafshocher/PIA">GitHub</a></p><p>The demo uses fictional data; edits stay in your browser.</p></li></ul></section><h2>Games for kids</h2><ul class="simple-list games-list"><li><h2><a class="game-link" href="../kubi/"><img class="game-icon" src="../kubi/favicon.svg" alt="" width="52" height="52"><span>Kubi · Little Cube Coach</span></a></h2><p>A picture-led Rubik’s Cube guide for kids, with a rotating 3D cube, slow repeating moves, and one-step-at-a-time controls. English and Hebrew.</p></li><li><h2><a class="game-link" href="https://assafshocher.github.io/three_together/"><img class="game-icon" src="../three_together/favicon.svg" alt="" width="52" height="52"><span>Three Together · שלושה ביחד</span></a></h2><p>58 cooperative puzzle rooms for two players sharing one keyboard.</p></li><li><h2><a class="game-link" href="https://assafshocher.github.io/beam_and_balance/"><img class="game-icon" src="../assets/beam-and-balance-icon.svg" alt="" width="52" height="52"><span>Beam &amp; Balance</span></a></h2></li><li><h2><a class="game-link" href="https://assafshocher.github.io/beam_and_balance_3d/"><img class="game-icon" src="../assets/beam-and-balance-icon.svg" alt="" width="52" height="52"><span>Beam &amp; Balance 3D</span></a></h2></li><li><h2><a class="game-link" href="https://assafshocher.github.io/number_tower/"><span class="game-icon number-tower-mark" aria-hidden="true"><span>1</span><span>2</span><span>3</span></span><span>Number Tower</span></a></h2></li></ul></div>'''
+def project_icon(project):
+ if project.get('icon'):
+  return f'<img class="game-icon" src="{e(project["icon"])}" alt="" width="52" height="52">'
+ return '<span class="game-icon number-tower-mark" aria-hidden="true"><span>1</span><span>2</span><span>3</span></span>'
+
+def project_menu_group(group):
+ links=[]
+ for project in group['items']:
+  label=project.get('short_title', project['title'])
+  links.append(f'<li><a href="#{e(project["id"])}">{project_icon(project)}<span>{e(label)}</span></a></li>')
+ return f'''<div class="menu-group menu-{e(group['id'])}">
+   <a class="menu-heading" href="#{e(group['id'])}">{e(group['title'])}</a>
+   <ul>{''.join(links)}</ul>
+  </div>'''
+
+def project_entry(project):
+ title=e(project['title'])
+ slug=e(project['id'])
+ links=''.join(f'<a class="paper-button" href="{e(url)}">{e(label)}</a>' for label,url in project.get('links', []))
+ actions=f'<p class="project-actions">{links}</p>' if links else ''
+ notes='<br>'.join(e(line) for line in project.get('notes', []))
+ note=f'<p class="project-note">{notes}</p>' if notes else ''
+ video=project.get('video')
+ figure=''
+ if video:
+  src=e(video['src'])
+  width,height=video['size']
+  figure=f'''<figure class="project-film">
+   <video controls playsinline preload="none" width="{width}" height="{height}" poster="{e(video['poster'])}" aria-label="{title} walkthrough" aria-describedby="{slug}-video-caption">
+    <source src="{src}" type="video/mp4"><a href="{src}">Download the {title} video</a>
+   </video><figcaption id="{slug}-video-caption">{e(video['caption'])}</figcaption>
+  </figure>'''
+ return f'''<li id="{slug}" class="project-row" tabindex="-1">
+  <div class="project-copy">
+   <h3><a class="game-link" href="{e(project['url'])}">{project_icon(project)}<span>{title}</span></a></h3>
+   <p>{e(project['description'])}</p>{actions}{note}
+  </div>{figure}
+ </li>'''
+
+def project_section(group):
+ slug=e(group['id'])
+ entries='\n'.join(project_entry(project) for project in group['items'])
+ return f'''<section class="project-section" id="{slug}" aria-labelledby="{slug}-heading">
+  <h2 id="{slug}-heading">{e(group['title'])}</h2>
+  <ul class="project-list">{entries}</ul>
+  <a class="menu-return" href="#project-menu">Back to menu</a>
+ </section>'''
+
+projects=json.loads((root/'other'/'projects.json').read_text())
+other=f'''<div class="simple-page other-page">
+ <header class="page-heading"><h1>Other</h1><p>Tools, experiments, and games.</p></header>
+ <nav class="project-menu" id="project-menu" aria-label="Project menu" tabindex="-1">
+  {''.join(project_menu_group(group) for group in projects)}
+ </nav>
+ {''.join(project_section(group) for group in projects)}
+</div>'''
 shell('other','Other — Assaf Shocher',other)
 personal_about='''<section class="personal-about" aria-labelledby="personal-heading"><div class="personal-copy"><h2 id="personal-heading">Personal</h2><p>I’m happily married to Shira, an amazing physician, and a father to Noam, Itamar, and Noga. We live in Rehovot and love travelling and eating.</p></div><figure class="family-photo"><img src="../assets/family.png" alt="Our family by the Golden Gate Bridge" width="1438" height="1916" loading="lazy"><figcaption>Disclaimer: Noga wasn’t born yet when we took this photo, so I added her with AI.</figcaption></figure></section>'''
 bio='''Assaf Shocher is an Assistant Professor in the Faculty of Data and Decision Sciences at the Technion. His research focuses on deep learning and computer vision. Previously, he was a Postdoctoral Research Scientist at NVIDIA, a postdoctoral researcher at UC Berkeley with Alexei A. Efros, and a Visiting Scholar at Google DeepMind. He received his PhD from the Weizmann Institute of Science, advised by Michal Irani, and holds bachelor’s degrees in Physics and Electrical Engineering from Ben-Gurion University.'''

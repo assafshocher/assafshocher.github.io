@@ -1,0 +1,122 @@
+[
+  {
+    "id": "tools",
+    "title": "Tools",
+    "items": [
+      {
+        "id": "pptimeline",
+        "title": "PPTimeline",
+        "url": "https://github.com/assafshocher/pptimeline",
+        "icon": "../assets/pptimeline-icon.png",
+        "description": "Edit a PowerPoint slide as it looks after each click. Drag an object to set its motion path, add one to give it an entrance, or delete it to give it an exit. The saved slide plays in PowerPoint using native animations.",
+        "links": [
+          ["Downloads", "https://github.com/assafshocher/pptimeline/releases"],
+          ["GitHub source", "https://github.com/assafshocher/pptimeline"]
+        ],
+        "video": {
+          "src": "../assets/pptimeline-daylight-dispatch.mp4",
+          "poster": "../assets/pptimeline-poster.jpg",
+          "size": [1920, 1080],
+          "caption": "Daylight dispatch · 1:01 · Build a six-click animation in PowerPoint with PPTimeline 2.7.4."
+        }
+      },
+      {
+        "id": "imspect",
+        "title": "Imspect",
+        "url": "https://github.com/assafshocher/Imspect",
+        "icon": "../assets/other/imspect-icon.png",
+        "description": "A desktop app for inspecting and comparing images on macOS and Windows. Synchronized split, flicker, and wipe views; pixel values, quality metrics, histograms, and image editing.",
+        "links": [
+          ["Download for macOS", "../assets/Imspect-0.2.2.dmg"],
+          ["Download for Windows", "https://github.com/assafshocher/Imspect/releases/download/v0.3.1-windows/Imspect-0.3.1-Windows-x64-Setup.exe"],
+          ["GitHub source", "https://github.com/assafshocher/Imspect"]
+        ],
+        "notes": ["macOS 13 or later · Apple Silicon", "Windows 10 or 11 · x64"],
+        "video": {
+          "src": "../assets/imspect-usage-v3.mp4",
+          "poster": "../assets/imspect-usage-poster-v3.jpg",
+          "size": [1920, 1080],
+          "caption": "Imspect in action · 1:20 · split, flicker, wipe, and editing"
+        }
+      },
+      {
+        "id": "pia",
+        "title": "PIA",
+        "url": "../pia/",
+        "icon": "../assets/other/pia-icon.png",
+        "description": "Principal Investigator’s Assistant. A research workspace connecting people, projects, and deadlines, with an optional AI connection.",
+        "links": [
+          ["Try the demo", "../pia/"],
+          ["GitHub", "https://github.com/assafshocher/PIA"]
+        ],
+        "notes": ["The demo uses fictional data; edits stay in your browser."],
+        "video": {
+          "src": "../assets/other/pia.mp4",
+          "poster": "../assets/other/pia.jpg",
+          "size": [1920, 1080],
+          "caption": "Research map and project updates · 0:39"
+        }
+      }
+    ]
+  },
+  {
+    "id": "games",
+    "title": "Games for kids",
+    "items": [
+      {
+        "id": "kubi",
+        "title": "Kubi · Little Cube Coach",
+        "short_title": "Kubi",
+        "url": "../kubi/",
+        "icon": "../kubi/favicon.svg",
+        "description": "A picture-led Rubik’s Cube guide for kids, with a rotating 3D cube, slow repeating moves, and one-step-at-a-time controls. English and Hebrew."
+      },
+      {
+        "id": "three-together",
+        "title": "Three Together · שלושה ביחד",
+        "short_title": "Three Together",
+        "url": "https://assafshocher.github.io/three_together/",
+        "icon": "../three_together/favicon.svg",
+        "description": "58 cooperative puzzle rooms for two players sharing one keyboard."
+      },
+      {
+        "id": "beam-and-balance",
+        "title": "Beam & Balance",
+        "url": "https://assafshocher.github.io/beam_and_balance/",
+        "icon": "../assets/beam-and-balance-icon.svg",
+        "description": "Balance mirrors and prisms on a structure you build, then switch on the light. Can you steer each color to its matching target?",
+        "video": {
+          "src": "../assets/other/beam-and-balance.mp4",
+          "poster": "../assets/other/beam-and-balance.jpg",
+          "size": [1920, 1080],
+          "caption": "Build and test a mirror puzzle · 0:46"
+        }
+      },
+      {
+        "id": "beam-and-balance-3d",
+        "title": "Beam & Balance 3D",
+        "url": "https://assafshocher.github.io/beam_and_balance_3d/",
+        "icon": "../assets/other/beam-and-balance-3d-icon.svg",
+        "description": "Step inside a 3D optics workshop. Move around your build to aim mirrors, split light with prisms, and see whether the structure holds up under gravity.",
+        "video": {
+          "src": "../assets/other/beam-and-balance-3d.mp4",
+          "poster": "../assets/other/beam-and-balance-3d.jpg",
+          "size": [1280, 720],
+          "caption": "A tour of the 3D puzzle rooms · 2:02"
+        }
+      },
+      {
+        "id": "number-tower",
+        "title": "Number Tower",
+        "url": "https://assafshocher.github.io/number_tower/",
+        "description": "Catch falling number blocks in your basket, then stack them to hit the target exactly. Negative blocks bring the tower back down.",
+        "video": {
+          "src": "../assets/other/number-tower.mp4",
+          "poster": "../assets/other/number-tower.jpg",
+          "size": [1280, 760],
+          "caption": "Catch blocks and build a tower · 0:23"
+        }
+      }
+    ]
+  }
+]
