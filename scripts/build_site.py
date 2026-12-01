@@ -143,15 +143,28 @@ def project_icon(project):
   return f'<img class="game-icon" src="{e(project["icon"])}" alt="" width="52" height="52">'
  return '<span class="game-icon number-tower-mark" aria-hidden="true"><span>1</span><span>2</span><span>3</span></span>'
 
-def project_menu_group(group):
- links=[]
- for project in group['items']:
-  label=project.get('short_title', project['title'])
-  links.append(f'<li><a href="#{e(project["id"])}">{project_icon(project)}<span>{e(label)}</span></a></li>')
- return f'''<div class="menu-group menu-{e(group['id'])}">
-   <a class="menu-heading" href="#{e(group['id'])}">{e(group['title'])}</a>
+def menu_group(group_id, title, items):
+ links=[f'<li><a href="{e(href)}">{icon}<span>{e(label)}</span></a></li>' for href, label, icon in items]
+ return f'''<div class="menu-group menu-{e(group_id)}">
+   <a class="menu-heading" href="#{e(group_id)}">{e(title)}</a>
    <ul>{''.join(links)}</ul>
   </div>'''
+
+def project_menu_group(group):
+ items=[('#'+project['id'], project.get('short_title', project['title']), project_icon(project))
+        for project in group['items']]
+ return menu_group(group['id'], group['title'], items)
+
+def demo_url(demo, week):
+ return demo.get('url', f"{site_url}mcv/resources/week{week}/{demo['file']}.html")
+
+def demo_menu_group(topics):
+ items=[]
+ for topic in topics:
+  for demo in topic['demos']:
+   icon=f'<img class="game-icon" src="../assets/other/mcv/icons/{e(demo["file"])}.png" alt="" width="40" height="40">'
+   items.append((demo_url(demo, topic['week']), demo['title'], icon))
+ return menu_group('mcv-demos', 'Computer vision course demos', items)
 
 def project_entry(project):
  title=e(project['title'])
@@ -196,7 +209,7 @@ def mcv_gallery(topics):
   filters.append(f'<button type="button" data-topic="{topic_id}" aria-pressed="false">{label}</button>')
   for demo in topic['demos']:
    stem=demo['file']
-   href=demo.get('url', f'{site_url}mcv/resources/week{week}/{stem}.html')
+   href=demo_url(demo, week)
    cards.append(f'''<li data-topic="{topic_id}">
     <a class="demo-card" href="{e(href)}">
      <img src="../assets/other/mcv/{e(stem)}.webp" width="640" height="320" loading="lazy" alt="">
@@ -219,12 +232,7 @@ other=f'''<div class="simple-page other-page">
  <header class="page-heading"><h1>Other</h1><p>Tools, games, and interactive lecture demos.</p></header>
  <nav class="project-menu" id="project-menu" aria-label="Project menu" tabindex="-1">
   {''.join(project_menu_group(group) for group in projects)}
-  <a class="mcv-menu-link" href="#mcv-demos">
-   <strong>Computer vision course demos</strong>
-   <span class="mcv-menu-strip" aria-hidden="true">
-    <img src="../assets/other/mcv/wavefront_demo.webp" alt=""><img src="../assets/other/mcv/ft_explorer_2d.webp" alt=""><img src="../assets/other/mcv/optimizers_demo.webp" alt="">
-   </span>
-  </a>
+  {demo_menu_group(mcv_topics)}
  </nav>
  {''.join(project_section(group) for group in projects)}
  {mcv_gallery(mcv_topics)}
