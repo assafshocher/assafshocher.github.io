@@ -217,9 +217,7 @@ html[data-page="other"] {
 }
 .mcv-menu-link:hover { background: #efecf5; text-decoration: none; }
 .mcv-menu-link:hover strong, .mcv-menu-link:focus-visible strong { text-decoration: underline; }
-.mcv-menu-copy { display: grid; gap: .1rem; }
-.mcv-menu-copy strong { font-size: 1.05rem; }
-.mcv-menu-copy > span { font-size: .9rem; color: #5e586b; }
+.mcv-menu-link strong { font-size: 1.05rem; }
 .mcv-menu-strip { display: flex; gap: .35rem; }
 .mcv-menu-strip img { width: 6rem; height: 3rem; object-fit: cover; border-radius: 5px; }
 .demo-header {
@@ -279,5 +277,4 @@ html[data-page="other"] {
   .mcv-menu-link { padding: .65rem .85rem; }
   .mcv-menu-strip img { display: none; }
   .mcv-menu-strip img:first-child { display: block; width: 4rem; height: 3rem; }
-  .mcv-menu-copy > span { line-height: 1.4; }
 }

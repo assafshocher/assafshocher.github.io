@@ -49,7 +49,7 @@ def shell(page,title,body,math=False):
   'group':'Members of Assaf Shocher’s research group at the Technion.',
   'teaching':'Courses taught by Assaf Shocher at the Technion: Modern Computer Vision and Deep Deep Learning.',
   'about':'Biography, selected honors and grants, and contact information for Assaf Shocher.',
-  'other':'Interactive Modern Computer Vision lecture demos, tools and games: PPTimeline for PowerPoint animations, Imspect image comparison for macOS and Windows, PIA, Kubi cube coach, Three Together, Beam & Balance, Beam & Balance 3D, and Number Tower.'
+  'other':'Computer vision course demos, tools and games: PPTimeline for PowerPoint animations, Imspect image comparison for macOS and Windows, PIA, Kubi cube coach, Three Together, Beam & Balance, Beam & Balance 3D, and Number Tower.'
  }
  metadata=f'<meta name="description" content="{e(descriptions[page])}"><link rel="canonical" href="{canonical}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(descriptions[page])}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="website"><meta property="og:image" content="{site_url}assets/assaf.png">'
  if page=='home':
@@ -205,7 +205,7 @@ def mcv_gallery(topics):
      </div>
     </a></li>''')
  return f'''<section class="project-section demo-section" id="mcv-demos" aria-labelledby="mcv-heading">
-  <header class="demo-header"><h2 id="mcv-heading">Modern Computer Vision lecture demos</h2>
+  <header class="demo-header"><h2 id="mcv-heading">Computer vision course demos</h2>
    <a href="{site_url}mcv/schedule.html">Course schedule</a></header>
   <div class="demo-filters" role="group" aria-label="Filter lecture demos by topic" hidden>{''.join(filters)}</div>
   <p class="visually-hidden" role="status" id="demo-count"></p>
@@ -214,14 +214,13 @@ def mcv_gallery(topics):
  </section>'''
 
 mcv_topics=json.loads((root/'other'/'mcv-demos.json').read_text())
-mcv_count=sum(len(topic['demos']) for topic in mcv_topics)
 projects=json.loads((root/'other'/'projects.json').read_text())
 other=f'''<div class="simple-page other-page">
  <header class="page-heading"><h1>Other</h1><p>Tools, games, and interactive lecture demos.</p></header>
  <nav class="project-menu" id="project-menu" aria-label="Project menu" tabindex="-1">
   {''.join(project_menu_group(group) for group in projects)}
   <a class="mcv-menu-link" href="#mcv-demos">
-   <span class="mcv-menu-copy"><strong>MCV lecture demos</strong><span>Explore {mcv_count} interactive demos from Modern Computer Vision</span></span>
+   <strong>Computer vision course demos</strong>
    <span class="mcv-menu-strip" aria-hidden="true">
     <img src="../assets/other/mcv/wavefront_demo.webp" alt=""><img src="../assets/other/mcv/ft_explorer_2d.webp" alt=""><img src="../assets/other/mcv/optimizers_demo.webp" alt="">
    </span>
