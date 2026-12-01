@@ -1,0 +1,93 @@
+[
+  {
+    "id": "imaging",
+    "title": "Imaging & filters",
+    "week": 1,
+    "demos": [
+      {
+        "file": "wavefront_demo",
+        "title": "Wavefront refraction",
+        "description": "Change the angle of an incoming wave and watch the wavefront turn as light crosses into a slower medium.",
+        "url": "mcv/wavefront_demo.html"
+      },
+      {
+        "file": "lens_demo",
+        "title": "Lenses and focus",
+        "description": "Open the aperture and trace the rays to see why a point of light becomes a blur."
+      },
+      {
+        "file": "conv_demo",
+        "title": "1D convolution",
+        "description": "Draw a signal and slide a kernel across it to build the output one sample at a time."
+      },
+      {
+        "file": "filters_demo",
+        "title": "2D image filters",
+        "description": "Edit the numbers in a kernel and see which edges, textures, and details it brings out in a photo."
+      }
+    ]
+  },
+  {
+    "id": "fourier",
+    "title": "Fourier & sampling",
+    "week": 4,
+    "demos": [
+      {
+        "file": "ft_explorer",
+        "title": "Fourier pairs",
+        "description": "Change a function in time or frequency and watch its Fourier partner respond."
+      },
+      {
+        "file": "ft_explorer_2d",
+        "title": "2D Fourier explorer",
+        "description": "Choose a pattern or upload a photo to see where its energy falls in the frequency spectrum."
+      },
+      {
+        "file": "ft_filter_explorer",
+        "title": "Filtering in Fourier space",
+        "description": "Compare convolution in the image with multiplication in the spectrum as you adjust the same filter."
+      },
+      {
+        "file": "resize_simulation_fixed",
+        "title": "Image resizing",
+        "description": "Change the input and output sizes to see where samples land and how the interpolation kernel covers them."
+      }
+    ]
+  },
+  {
+    "id": "optimization",
+    "title": "Optimization",
+    "week": 6,
+    "demos": [
+      {
+        "file": "optimizers_demo",
+        "title": "Optimizers on a loss landscape",
+        "description": "Drop several optimizers at the same starting point and compare the paths they take downhill."
+      }
+    ]
+  },
+  {
+    "id": "3d-vision",
+    "title": "3D vision",
+    "week": 7,
+    "demos": [
+      {
+        "file": "3drec_demo",
+        "title": "Two-view reconstruction",
+        "description": "Follow a point from one camera view to the other, then orbit the point cloud reconstructed from the pair."
+      }
+    ]
+  },
+  {
+    "id": "motion",
+    "title": "Optical flow",
+    "week": 8,
+    "demos": [
+      {
+        "file": "coarse_to_fine_lk_v3",
+        "title": "Coarse-to-fine optical flow",
+        "description": "Step through Lucas–Kanade alignment and watch two images come together from the coarsest scale to the finest."
+      }
+    ]
+  }
+]

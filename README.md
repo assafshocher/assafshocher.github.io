@@ -8,6 +8,7 @@ Static website served by GitHub Pages from the `main` branch.
 - Edit `publications.json` for publication details and media.
 - Edit `author-links.json` for collaborators’ homepages or professional profiles; links are reused across all publications.
 - Edit `other/projects.json` for the Other page’s menu, project descriptions, links, and videos.
+- Edit `other/mcv-demos.json` for the lecture gallery. Include demos linked in the instructor’s lecture decks.
 - Edit `scripts/build_site.py` for page text and HTML templates.
 - `style.css` and `site.js` provide the shared design and interactions.
 - The Penrose A mark is `assets/a-mark.svg`. Its browser and home-screen exports are `favicon.svg`, `favicon.ico`, and `apple-touch-icon.png`; the page generator preserves these assets. Run `python3 scripts/build_icons.py` (requires Pillow) to regenerate the raster exports after changing the polygonal vector.

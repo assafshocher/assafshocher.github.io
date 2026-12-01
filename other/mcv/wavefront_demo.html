@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wavefront Refraction</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#08090e;color:#e0e0e8;font-family:'IBM Plex Sans',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+  .header{padding:12px 24px;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(8,9,14,0.98)}
+  .header h1{font-size:15px;font-weight:400;color:#8af}
+  .header .sub{font-size:11px;font-family:'IBM Plex Mono',monospace;color:rgba(255,255,255,0.3);margin-top:2px}
+  .main{flex:1;display:flex;overflow:hidden}
+  canvas{flex:1;display:block}
+  .ctrl{width:272px;padding:14px;border-left:1px solid rgba(255,255,255,0.06);background:rgba(10,11,16,0.98);display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+  .cg{display:flex;flex-direction:column;gap:4px}
+  .cg label{font-size:10px;font-family:'IBM Plex Mono',monospace;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px}
+  .cg .v{font-size:12px;font-family:'IBM Plex Mono',monospace;color:#8af}
+  input[type="range"]{-webkit-appearance:none;width:100%;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;outline:none}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#8af;cursor:pointer;border:2px solid #08090e}
+  .br{display:flex;gap:6px}
+  .btn{flex:1;padding:6px 0;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.6);font-family:'IBM Plex Mono',monospace;font-size:11px;border-radius:4px;cursor:pointer;text-align:center}
+  .btn:hover{background:rgba(136,170,255,0.1);color:#8af}
+  .btn.active{background:rgba(136,170,255,0.12);border-color:rgba(136,170,255,0.35);color:#8af}
+  .btn-sm{padding:4px 8px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.5);font-family:'IBM Plex Mono',monospace;font-size:10px;border-radius:3px;cursor:pointer}
+  .btn-sm:hover{background:rgba(136,170,255,0.1);color:#8af}
+  .cr{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:2px 0}
+  .cr input[type="checkbox"]{accent-color:#8af;width:14px;height:14px;cursor:pointer}
+  .cr span{font-size:11.5px;color:rgba(255,255,255,0.55)}
+  .sr{background:rgba(100,255,180,0.05);border:1px solid rgba(100,255,180,0.12);border-radius:6px;padding:9px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.7}
+  .sr .eq{color:#7fdbaa;font-size:13px;margin-bottom:2px}
+  .ib{background:rgba(136,170,255,0.04);border:1px solid rgba(136,170,255,0.1);border-radius:6px;padding:9px;font-size:10.5px;line-height:1.55;color:rgba(255,255,255,0.45)}
+  .ib strong{color:#8af;font-weight:500}
+  .sl{font-size:9px;font-family:'IBM Plex Mono',monospace;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:1.5px;padding-top:3px;border-top:1px solid rgba(255,255,255,0.04)}
+  .angle-row{display:flex;align-items:center;gap:6px}
+  .angle-row input[type="range"]{flex:1}
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 272px;grid-template-rows:minmax(0,1fr);min-height:0}
+  #C{width:100%;height:100%;min-width:0;min-height:0}
+  @media(max-width:680px){
+    body{height:100dvh}
+    .main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) minmax(0,.85fr)}
+    .ctrl{width:100%;border-left:0;border-top:1px solid #292d38}
+  }
+</style>
+</head>
+<body>
+<div class="header"><div>
+  <h1>Why Light "Bends"</h1>
+  <div class="sub">Dots move in any chosen direction · crossing → slower · wavefront pivots</div>
+</div></div>
+<div class="main">
+<canvas id="C"></canvas>
+<div class="ctrl">
+  <div class="cg"><label>Incident angle θ₁</label><input type="range" id="sA" min="5" max="75" value="45"><span class="v" id="vA">45°</span></div>
+  <div class="cg"><label>Refractive index n₂</label><input type="range" id="sN" min="110" max="300" value="180"><span class="v" id="vN">1.80</span></div>
+  <div class="cg"><label>Wavelength</label><input type="range" id="sW" min="40" max="500" value="160"><span class="v" id="vW">160 px</span></div>
+  <div class="cg"><label>Speed</label><input type="range" id="sS" min="2" max="300" value="30"></div>
+  <div class="cg">
+    <label>Dot angle — medium 1 (n₁)</label>
+    <div class="angle-row">
+      <input type="range" id="sDA1" min="-90" max="90" value="0">
+      <button class="btn-sm" onclick="matchAngle1()" title="Set to Poynting direction in medium 1">= Poynting</button>
+    </div>
+    <span class="v" id="vDA1">0° (straight down)</span>
+  </div>
+  <div class="cg">
+    <label>Dot angle — medium 2 (n₂)</label>
+    <div class="angle-row">
+      <input type="range" id="sDA2" min="-90" max="90" value="0">
+      <button class="btn-sm" onclick="matchAngle2P()" title="Set to Poynting direction in medium 2">= Poynting</button>
+      <button class="btn-sm" onclick="matchAngle2to1()" title="Copy angle from medium 1">= n₁</button>
+    </div>
+    <span class="v" id="vDA2">0° (straight down)</span>
+  </div>
+  <div class="br">
+    <div class="btn active" id="bP" onclick="tP()">⏸ Pause</div>
+    <div class="btn" onclick="rA()">↺ Reset</div>
+  </div>
+  <div class="sl">Layers</div>
+  <div>
+    <label class="cr"><input type="checkbox" id="cW" checked=""><span>Wave field</span></label>
+    <label class="cr"><input type="checkbox" id="cD" checked=""><span>Wavefront dots</span></label>
+    <label class="cr"><input type="checkbox" id="cV" checked=""><span>Speed arrows (on dots)</span></label>
+    <label class="cr"><input type="checkbox" id="cF"><span>Energy flow (Poynting vector)</span></label>
+    <label class="cr"><input type="checkbox" id="cG"><span>Snell's law derivation</span></label>
+  </div>
+  <div class="sr">
+    <div class="eq">n₁ sin θ₁ = n₂ sin θ₂</div>
+    <div id="sC"><span style="color:rgba(255,255,255,0.5)">θ₁=45° θ₂=23.1°</span><br><span style="color:rgba(255,255,255,0.4)">v₂ = v₁/1.80</span></div>
+  </div>
+  <div class="ib">
+    Dots in each medium move in their <strong>own chosen direction</strong> — both are arbitrary!<br><br>
+    Speed adjusts automatically to stay on the wavefront. The wavefront <strong>always pivots</strong> to match Snell's law regardless of dot directions.<br><br>
+    Set both to Poynting for the standard ray picture.
+  </div>
+</div>
+</div>
+<script>
+const C=document.getElementById('C'),X=C.getContext('2d');
+let paused=false,sT=0,lT=null;
+function tP(){paused=!paused;document.getElementById('bP').textContent=paused?'▶ Play':'⏸ Pause';document.getElementById('bP').classList.toggle('active',!paused);if(!paused)lT=null}
+function rA(){sT=0;lT=null;if(paused){paused=false;document.getElementById('bP').textContent='⏸ Pause';document.getElementById('bP').classList.add('active')}}
+function resize(){
+  const bounds=C.getBoundingClientRect();
+  C.width=Math.round(bounds.width*devicePixelRatio);
+  C.height=Math.round(bounds.height*devicePixelRatio);
+  X.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+new ResizeObserver(resize).observe(C);
+resize();
+const $=id=>document.getElementById(id),ck=id=>$(id).checked,mod=(a,b)=>((a%b)+b)%b;
+
+function matchAngle1(){
+  const p=P();
+  $('sDA1').value=Math.round(p.t1*180/Math.PI);
+  uL();
+}
+function matchAngle2P(){
+  const p=P();
+  $('sDA2').value=Math.round(p.t2*180/Math.PI);
+  uL();
+}
+function matchAngle2to1(){
+  $('sDA2').value=$('sDA1').value;
+  uL();
+}
+
+function P(){
+  const t1=+$('sA').value*Math.PI/180,n2=+$('sN').value/100,lam=+$('sW').value,spd=+$('sS').value;
+  const dotAngle1=+$('sDA1').value*Math.PI/180;
+  const dotAngle2=+$('sDA2').value*Math.PI/180;
+  const s2=Math.sin(t1)/n2,t2=s2<=1?Math.asin(s2):Math.PI/2;
+  return{t1,t2,n2,lam,spd,tir:s2>1,dotAngle1,dotAngle2}
+}
+function uL(){
+  const p=P();$('vA').textContent=$('sA').value+'°';$('vN').textContent=p.n2.toFixed(2);$('vW').textContent=$('sW').value+' px';
+  const da1=+$('sDA1').value,da2=+$('sDA2').value;
+  function daLabel(da){
+    if(da===0)return'0° (straight down)';
+    if(da>0)return da+'° (rightward)';
+    return da+'° (leftward)';
+  }
+  $('vDA1').textContent=daLabel(da1);
+  $('vDA2').textContent=daLabel(da2);
+  let h=`<span style="color:rgba(255,255,255,0.5)">θ₁=${$('sA').value}° θ₂=${(p.t2*180/Math.PI).toFixed(1)}°</span><br><span style="color:rgba(255,255,255,0.4)">v₂ = v₁/${p.n2.toFixed(2)}</span>`;
+  if(p.tir)h+=`<br><span style="color:#f88">Total internal reflection!</span>`;
+  $('sC').innerHTML=h;
+}
+['sA','sN','sW','sS','sDA1','sDA2'].forEach(id=>$(id).addEventListener('input',uL));uL();
+
+function thinArrow(x,y,dx,dy,len,col,lw){
+  if(len<4)return;const ex=x+dx*len,ey=y+dy*len,hl=Math.min(len*0.25,10),ha=0.35;
+  X.strokeStyle=col;X.lineWidth=lw;X.lineCap='round';X.lineJoin='round';
+  X.beginPath();X.moveTo(x,y);X.lineTo(ex,ey);X.stroke();
+  const ax=-dx*hl,ay=-dy*hl,c=Math.cos(ha),s=Math.sin(ha);
+  X.beginPath();X.moveTo(ex,ey);X.lineTo(ex+ax*c-ay*s,ey+ax*s+ay*c);X.moveTo(ex,ey);X.lineTo(ex+ax*c+ay*s,ey-ax*s+ay*c);X.stroke();
+}
+
+function wideArrow(x,y,dx,dy,len,col,bodyW){
+  if(len<6)return;
+  const headL=Math.min(len*0.35,22),headW=bodyW*2.2,bodyL=len-headL;
+  const px=-dy,py=dx;
+  const bx=x+dx*bodyL,by=y+dy*bodyL,ex=x+dx*len,ey=y+dy*len;
+  X.fillStyle=col;X.beginPath();
+  X.moveTo(x+px*bodyW/2,y+py*bodyW/2);X.lineTo(bx+px*bodyW/2,by+py*bodyW/2);
+  X.lineTo(bx+px*headW/2,by+py*headW/2);X.lineTo(ex,ey);
+  X.lineTo(bx-px*headW/2,by-py*headW/2);X.lineTo(bx-px*bodyW/2,by-py*bodyW/2);
+  X.lineTo(x-px*bodyW/2,y-py*bodyW/2);X.closePath();X.fill();
+}
+
+function rigidArrow(cx,cy,angle,len,col,bodyW){
+  const dx=Math.sin(angle),dy=Math.cos(angle);
+  wideArrow(cx-dx*len/2,cy-dy*len/2,dx,dy,len,col,bodyW);
+}
+
+let wC=null,wX=null;
+function drawWave(w,h,iY,p){
+  const k1=2*Math.PI/p.lam,k2=2*Math.PI/(p.lam/p.n2),om=k1,sc=0.5;
+  const sw=Math.ceil(w*sc),sh=Math.ceil(h*sc);
+  if(!wC||wC.width!==sw||wC.height!==sh){wC=document.createElement('canvas');wC.width=sw;wC.height=sh;wX=wC.getContext('2d')}
+  const id=wX.createImageData(sw,sh),d=id.data;
+  const sx1=Math.sin(p.t1),cx1=Math.cos(p.t1),sx2=Math.sin(p.t2),cx2=Math.cos(p.t2),ph0=om*sT;
+  for(let iy=0;iy<sh;iy++){const ry=iy/sc;for(let ix=0;ix<sw;ix++){const rx=ix/sc,i=(iy*sw+ix)*4;
+    if(ry<=iY){const v=Math.cos(k1*(rx*sx1+ry*cx1)-ph0),b=v*0.32+0.38;d[i]=10+b*50;d[i+1]=14+b*80;d[i+2]=28+b*155}
+    else if(p.tir){d[i]=12;d[i+1]=22;d[i+2]=18}
+    else{const v=Math.cos(k2*(rx*sx2+(ry-iY)*cx2)-ph0),b=v*0.32+0.38;d[i]=8+b*45;d[i+1]=18+b*125;d[i+2]=14+b*80}
+    d[i+3]=255}}
+  wX.putImageData(id,0,0);X.imageSmoothingEnabled=true;X.drawImage(wC,0,0,sw,sh,0,0,w,h);
+}
+
+function smoothstep(t){return t*t*(3-2*t)}
+function lerp(a,b,t){return a+(b-a)*t}
+
+function draw(ts){
+  const w=C.width/devicePixelRatio,h=C.height/devicePixelRatio,p=P();
+  if(!paused){if(lT===null)lT=ts;sT+=(ts-lT)/1000*p.spd;lT=ts}else lT=null;
+  X.clearRect(0,0,w,h);
+  const iY=h*0.42;
+
+  if(ck('cW'))drawWave(w,h,iY,p);
+  else{
+    const g1=X.createLinearGradient(0,0,0,iY);g1.addColorStop(0,'#0c0f1e');g1.addColorStop(1,'#101428');X.fillStyle=g1;X.fillRect(0,0,w,iY);
+    const g2=X.createLinearGradient(0,iY,0,h);g2.addColorStop(0,'#0e1a16');g2.addColorStop(1,'#0a1410');X.fillStyle=g2;X.fillRect(0,iY,w,h-iY);
+  }
+
+  X.strokeStyle='rgba(255,255,255,0.25)';X.lineWidth=2;
+  X.beginPath();X.moveTo(0,iY);X.lineTo(w,iY);X.stroke();
+  X.font='12px "IBM Plex Mono",monospace';
+  X.fillStyle='rgba(100,160,255,0.5)';X.fillText('n₁ = 1.00',14,22);
+  X.fillStyle='rgba(100,220,160,0.5)';X.fillText('n₂ = '+p.n2.toFixed(2),14,iY+20);
+
+  const v1=1,v2=1/p.n2;
+  const dotSp=120,dotR=8,aL1=42,aL2=aL1*v2;
+  const wfGap=260;
+
+  // Dot motion directions — independent per medium
+  // In medium 1: dots move at dotAngle1 from vertical
+  // In medium 2: dots move at dotAngle2 from vertical (can be different!)
+  // Speed: s = v / cos(dotAngle - theta) to stay on the wavefront
+  const dot1Dx=Math.sin(p.dotAngle1),dot1Dy=Math.cos(p.dotAngle1);
+  const dot2Dx=Math.sin(p.dotAngle2),dot2Dy=Math.cos(p.dotAngle2);
+  const dotSpeed1 = v1 / Math.cos(p.dotAngle1 - p.t1);
+  const dotSpeed2 = v2 / Math.cos(p.dotAngle2 - p.t2);
+  const baseArrowLen = 42;
+  const dotArrowLen1 = baseArrowLen * Math.abs(dotSpeed1);
+  const dotArrowLen2 = baseArrowLen * Math.abs(dotSpeed2);
+
+  // --- Poynting (energy flow) arrows ---
+  if(ck('cF')&&!p.tir){
+    const arrowLen=70,bodyW=8,arrowSpacing=130,waveSkip=2;
+    const pdx1=Math.sin(p.t1),pdy1=Math.cos(p.t1);
+    const pdx2=Math.sin(p.t2),pdy2=Math.cos(p.t2);
+    const wpx1=-pdy1,wpy1=pdx1;
+    const lam1=p.lam;
+    const margin=arrowLen;
+    const diagLen=Math.sqrt(w*w+h*h);
+    const nPerp=Math.ceil(diagLen/arrowSpacing)+4;
+    const transHalf=arrowLen*0.7;
+
+    // Use a very large wrapping period so no gaps
+    const wrapPeriod = lam1 * waveSkip * 200;
+    // Number of peaks that fit on screen diagonally
+    const nPeaks=Math.ceil((diagLen+2*margin)/(lam1*waveSkip))+6;
+
+    for(let pi=-nPeaks;pi<=nPeaks;pi++){
+      const baseProp = pi*lam1*waveSkip;
+      // Offset by wave travel, wrapped
+      const propDist = baseProp + mod(sT, lam1*waveSkip);
+
+      for(let qi=-nPerp;qi<=nPerp;qi++){
+        const perpDist=qi*arrowSpacing;
+        const birthX=perpDist*wpx1;
+        const birthY=perpDist*wpy1;
+        const tCross=pdy1>0.001?(iY-birthY)/pdy1:1e9;
+
+        let cx_a,cy_a;
+        if(tCross<0||propDist<tCross){
+          cx_a=birthX+propDist*pdx1;
+          cy_a=birthY+propDist*pdy1;
+        }else{
+          const crossX=birthX+tCross*pdx1;
+          const remain=propDist-tCross;
+          const dist2=remain*v2/v1;
+          cx_a=crossX+dist2*pdx2;
+          cy_a=iY+dist2*pdy2;
+        }
+
+        if(cx_a<-margin||cx_a>w+margin||cy_a<-margin||cy_a>h+margin)continue;
+
+        const distFromI=cy_a-iY;
+        let frac;
+        if(distFromI<-transHalf)frac=0;
+        else if(distFromI>transHalf)frac=1;
+        else frac=smoothstep((distFromI+transHalf)/(2*transHalf));
+
+        const angle=lerp(p.t1,p.t2,frac);
+        const r=Math.round(lerp(90,80,frac)),g=Math.round(lerp(150,200,frac)),b=Math.round(lerp(255,150,frac));
+        const col=`rgba(${r},${g},${b},0.28)`;
+        rigidArrow(cx_a,cy_a,angle,arrowLen,col,bodyW);
+      }
+    }
+  }
+
+  // --- Wavefront dots ---
+  const showD=ck('cD'),showV=ck('cV');
+  if(showD||showV){
+    const nDotsPerWf=Math.ceil(w/dotSp)+4;
+    const margin=300;
+    const nF=Math.ceil((h+2*margin+w*2)/wfGap)+4;
+    const birthInterval=wfGap; // in "distance" units
+    const totalCycle=nF*birthInterval;
+
+    for(let fi=0;fi<nF;fi++){
+      const tbRaw=fi*birthInterval;
+      // Age = how far this wavefront has traveled (in dot-speed-1 distance units)
+      const age=mod(sT*dotSpeed1-tbRaw,totalCycle);
+
+      const dots=[];
+      let anyVis=false;
+
+      // The wavefront is a tilted line. At time 0, dots are positioned along the wavefront
+      // at y positions staggered by the wavefront tilt.
+      // The wavefront in medium 1 makes angle t1 with horizontal.
+      // If dot moves at angle dotAngle, then along the wavefront (perpendicular to propagation),
+      // dots are spaced by dotSp.
+      //
+      // Actually: dots are evenly spaced HORIZONTALLY (along x) for visual clarity.
+      // Each dot has an x position and a y position determined by:
+      // - Initial y offset due to wavefront tilt: -x * tan(t1) (left dots lower)
+      // - Motion: dot moves at (dotDx, dotDy) * dotSpeed1 * time
+
+      for(let di=-2;di<=nDotsPerWf;di++){
+        const x0=di*dotSp;
+        const y0=-margin - x0*Math.tan(p.t1);
+
+        // In medium 1: move at (dot1Dx, dot1Dy) * dotSpeed1
+        const xNow=x0+dot1Dx*age;
+        const yNow_m1=y0+dot1Dy*age;
+
+        // When does this dot cross?
+        const ageCross = dot1Dy > 0.001 ? (iY-y0)/dot1Dy : 1e9;
+
+        let xFinal,yFinal,below;
+        if(age<ageCross){
+          xFinal=xNow;
+          yFinal=yNow_m1;
+          below=false;
+        }else{
+          // Position at crossing
+          const xCross=x0+dot1Dx*ageCross;
+          // Remaining age after crossing — in medium 2, different direction AND speed
+          const remainAge=age-ageCross;
+          const scaledRemain=remainAge*dotSpeed2/dotSpeed1;
+          xFinal=xCross+dot2Dx*scaledRemain;
+          yFinal=iY+dot2Dy*scaledRemain;
+          below=true;
+        }
+
+        if(yFinal>-50&&yFinal<h+50&&xFinal>-40&&xFinal<w+40)anyVis=true;
+        dots.push({x:xFinal,y:yFinal,below});
+      }
+      if(!anyVis)continue;
+
+      if(showD){
+        X.lineWidth=2;
+        for(let di=0;di<dots.length-1;di++){
+          const a=dots[di],b=dots[di+1];
+          if((a.y<-60&&b.y<-60)||(a.y>h+60&&b.y>h+60))continue;
+          if((a.x>w+50&&b.x>w+50)||(a.x<-50&&b.x<-50))continue;
+          X.strokeStyle=(!a.below&&!b.below)?'rgba(100,160,255,0.25)':(a.below&&b.below)?'rgba(100,220,160,0.25)':'rgba(200,200,200,0.1)';
+          X.beginPath();X.moveTo(a.x,a.y);X.lineTo(b.x,b.y);X.stroke();
+        }
+        for(const d of dots){
+          if(d.x<-20||d.x>w+20||d.y<-50||d.y>h+50)continue;
+          X.beginPath();X.arc(d.x,d.y,dotR,0,Math.PI*2);
+          X.fillStyle=d.below?'rgba(110,220,165,0.85)':'rgba(140,185,255,0.85)';
+          X.fill();X.strokeStyle='rgba(255,255,255,0.12)';X.lineWidth=1;X.stroke();
+        }
+      }
+      if(showV){
+        for(const d of dots){
+          if(d.x<-20||d.x>w+20||d.y<-50||d.y>h+50)continue;
+          if(d.below){
+            thinArrow(d.x+dot2Dx*(dotR+3),d.y+dot2Dy*(dotR+3),dot2Dx,dot2Dy,dotArrowLen2,'rgba(100,220,160,0.55)',2);
+          }else{
+            thinArrow(d.x+dot1Dx*(dotR+3),d.y+dot1Dy*(dotR+3),dot1Dx,dot1Dy,dotArrowLen1,'rgba(120,180,255,0.55)',2);
+          }
+        }
+      }
+    }
+  }
+
+  // Speed comparison
+  if(ck('cV')){
+    const bx=w-175,by=14;
+    X.fillStyle='rgba(0,0,0,0.5)';X.beginPath();
+    if(X.roundRect)X.roundRect(bx-10,by-4,170,56,4);else X.rect(bx-10,by-4,170,56);X.fill();
+    X.font='10px "IBM Plex Mono",monospace';X.fillStyle='rgba(255,255,255,0.3)';X.fillText('Dot speed comparison:',bx,by+10);
+    const al1=Math.min(dotArrowLen1,55),al2=Math.min(dotArrowLen2,55);
+    thinArrow(bx,by+26,dot1Dx,dot1Dy,al1,'rgba(120,180,255,0.75)',2);
+    X.fillStyle='rgba(120,180,255,0.65)';X.font='11px "IBM Plex Mono",monospace';
+    X.fillText('s₁',bx+al1+12,by+30);
+    thinArrow(bx,by+43,dot2Dx,dot2Dy,al2,'rgba(100,220,160,0.75)',2);
+    X.fillStyle='rgba(100,220,160,0.65)';
+    X.fillText('s₂',bx+al2+12,by+47);
+  }
+
+  // --- Snell derivation ---
+  if(ck('cG')&&!p.tir){
+    X.fillStyle='rgba(0,0,0,0.55)';X.fillRect(0,0,w,h);
+    const pdx1=Math.sin(p.t1),pdy1=Math.cos(p.t1),pdx2=Math.sin(p.t2),pdy2=Math.cos(p.t2);
+    const cx=w*0.5,L=Math.min(w*0.4,320);
+    const ax=cx-L*0.4,ay=iY,bx2=cx+L*0.6,by2=iY,AB=bx2-ax;
+
+    X.strokeStyle='rgba(255,255,255,0.35)';X.lineWidth=2.5;
+    X.beginPath();X.moveTo(20,iY);X.lineTo(w-20,iY);X.stroke();
+    X.font='13px "IBM Plex Mono",monospace';X.fillStyle='rgba(255,255,255,0.25)';X.textAlign='right';
+    X.fillText('interface',w-24,iY-10);
+
+    const rayExt=Math.min(iY-20,350);
+    X.strokeStyle='rgba(100,160,255,0.5)';X.lineWidth=3;
+    X.beginPath();X.moveTo(ax-pdx1*rayExt,ay-pdy1*rayExt);X.lineTo(ax,ay);X.stroke();
+    X.beginPath();X.moveTo(bx2-pdx1*rayExt,by2-pdy1*rayExt);X.lineTo(bx2,by2);X.stroke();
+    wideArrow(ax-pdx1*90,ay-pdy1*90,pdx1,pdy1,50,'rgba(100,160,255,0.4)',5);
+    wideArrow(bx2-pdx1*90,by2-pdy1*90,pdx1,pdy1,50,'rgba(100,160,255,0.4)',5);
+
+    const refExt=Math.min(h-iY-20,300);
+    X.strokeStyle='rgba(100,220,160,0.5)';X.lineWidth=3;
+    X.beginPath();X.moveTo(ax,ay);X.lineTo(ax+pdx2*refExt,ay+pdy2*refExt);X.stroke();
+    X.beginPath();X.moveTo(bx2,by2);X.lineTo(bx2+pdx2*refExt,by2+pdy2*refExt);X.stroke();
+    wideArrow(ax+pdx2*50,ay+pdy2*50,pdx2,pdy2,50,'rgba(100,220,160,0.4)',5);
+    wideArrow(bx2+pdx2*50,by2+pdy2*50,pdx2,pdy2,50,'rgba(100,220,160,0.4)',5);
+
+    const BC=AB*Math.sin(p.t1),cx_c=bx2-BC*pdx1,cy_c=by2-BC*pdy1;
+    const AD=AB*Math.sin(p.t2),dx_d=ax+AD*pdx2,dy_d=ay+AD*pdy2;
+
+    X.strokeStyle='rgba(100,160,255,0.85)';X.lineWidth=3;
+    X.beginPath();X.moveTo(ax,ay);X.lineTo(cx_c,cy_c);X.stroke();
+    X.font='13px "IBM Plex Mono",monospace';X.fillStyle='rgba(100,160,255,0.75)';X.textAlign='left';
+    X.fillText('wavefront₁',(ax+cx_c)/2-80,(ay+cy_c)/2-18);
+
+    X.strokeStyle='rgba(100,220,160,0.85)';X.lineWidth=3;
+    X.beginPath();X.moveTo(bx2,by2);X.lineTo(dx_d,dy_d);X.stroke();
+    X.fillStyle='rgba(100,220,160,0.75)';
+    X.fillText('wavefront₂',(bx2+dx_d)/2+15,(by2+dy_d)/2+25);
+
+    X.strokeStyle='rgba(100,160,255,0.35)';X.lineWidth=1.5;X.setLineDash([6,4]);
+    X.beginPath();X.moveTo(cx_c,cy_c);X.lineTo(bx2,by2);X.stroke();X.setLineDash([]);
+    X.strokeStyle='rgba(100,220,160,0.35)';X.lineWidth=1.5;X.setLineDash([6,4]);
+    X.beginPath();X.moveTo(ax,ay);X.lineTo(dx_d,dy_d);X.stroke();X.setLineDash([]);
+
+    X.strokeStyle='rgba(255,220,120,0.6)';X.lineWidth=3;
+    X.beginPath();X.moveTo(ax,ay);X.lineTo(bx2,by2);X.stroke();
+
+    const rm=13;
+    const caN=Math.sqrt((ax-cx_c)**2+(ay-cy_c)**2)||1,cbN=Math.sqrt((bx2-cx_c)**2+(by2-cy_c)**2)||1;
+    X.strokeStyle='rgba(100,160,255,0.7)';X.lineWidth=2;X.beginPath();
+    X.moveTo(cx_c+(ax-cx_c)/caN*rm,cy_c+(ay-cy_c)/caN*rm);
+    X.lineTo(cx_c+(ax-cx_c)/caN*rm+(bx2-cx_c)/cbN*rm,cy_c+(ay-cy_c)/caN*rm+(by2-cy_c)/cbN*rm);
+    X.lineTo(cx_c+(bx2-cx_c)/cbN*rm,cy_c+(by2-cy_c)/cbN*rm);X.stroke();
+
+    const daN=Math.sqrt((ax-dx_d)**2+(ay-dy_d)**2)||1,dbN=Math.sqrt((bx2-dx_d)**2+(by2-dy_d)**2)||1;
+    X.strokeStyle='rgba(100,220,160,0.7)';X.lineWidth=2;X.beginPath();
+    X.moveTo(dx_d+(ax-dx_d)/daN*rm,dy_d+(ay-dy_d)/daN*rm);
+    X.lineTo(dx_d+(ax-dx_d)/daN*rm+(bx2-dx_d)/dbN*rm,dy_d+(ay-dy_d)/daN*rm+(by2-dy_d)/dbN*rm);
+    X.lineTo(dx_d+(bx2-dx_d)/dbN*rm,dy_d+(by2-dy_d)/dbN*rm);X.stroke();
+
+    [[ax,ay,'#fff'],[bx2,by2,'#fff'],[cx_c,cy_c,'rgba(120,175,255,1)'],[dx_d,dy_d,'rgba(100,230,170,1)']].forEach(([x,y,c])=>{
+      X.beginPath();X.arc(x,y,6,0,Math.PI*2);X.fillStyle=c;X.fill();
+    });
+
+    X.font='bold 18px "IBM Plex Mono",monospace';X.textAlign='center';
+    X.fillStyle='#fff';X.fillText('A',ax-18,ay-16);X.fillText('B',bx2+18,by2-16);
+    X.fillStyle='rgba(120,175,255,1)';X.fillText('C',cx_c+(cx_c>cx?16:-16),cy_c-14);
+    X.fillStyle='rgba(100,230,170,1)';X.fillText('D',dx_d+(dx_d<cx?-16:16),dy_d+24);
+
+    const arcR=42;
+    let bcAng=Math.atan2(cy_c-by2,cx_c-bx2);
+    const baAng=Math.PI;
+    // Normalize bcAng to be just above π (it's upper-left, so near -π which = π)
+    // The small angle θ₁ goes from the BA direction (π) upward to BC direction
+    // In canvas: "upward" means decreasing angle from π toward π/2
+    // bcAng is negative (upper-left), convert: if bcAng < 0, add 2π
+    let bcAngNorm = bcAng < 0 ? bcAng + 2*Math.PI : bcAng;
+    // Now baAng=π≈3.14, bcAngNorm≈3.78 (just past π going counterclockwise in math = clockwise in canvas)
+    // Draw clockwise from bcAngNorm to baAng — that's the small arc
+    X.strokeStyle='rgba(100,160,255,0.7)';X.lineWidth=2.5;
+    X.beginPath();X.arc(bx2,by2,arcR,baAng,bcAngNorm,true);X.stroke();
+    X.font='bold 16px "IBM Plex Mono",monospace';X.fillStyle='rgba(100,160,255,0.9)';
+    const t1mid=(baAng+bcAngNorm)/2;
+    X.fillText('θ₁',bx2+arcR*1.4*Math.cos(t1mid),by2+arcR*1.4*Math.sin(t1mid)+5);
+
+    const adAng=Math.atan2(dy_d-ay,dx_d-ax);
+    X.strokeStyle='rgba(100,220,160,0.7)';X.lineWidth=2.5;
+    X.beginPath();X.arc(ax,ay,arcR,0,adAng);X.stroke();
+    X.fillStyle='rgba(100,220,160,0.9)';
+    X.fillText('θ₂',ax+arcR*1.4*Math.cos(adAng/2),ay+arcR*1.4*Math.sin(adAng/2)+5);
+
+    X.font='15px "IBM Plex Mono",monospace';X.textAlign='center';
+    X.fillStyle='rgba(255,220,120,0.9)';X.fillText('AB',(ax+bx2)/2,ay+32);
+
+    X.fillStyle='rgba(100,160,255,0.9)';X.textAlign='left';
+    X.fillText('BC = AB · sin θ₁',bx2+25,cy_c-8);
+    X.strokeStyle='rgba(100,160,255,0.3)';X.lineWidth=1;
+    X.beginPath();X.moveTo(bx2+20,cy_c-4);X.lineTo((bx2+cx_c)/2+5,(by2+cy_c)/2);X.stroke();
+
+    X.fillStyle='rgba(100,220,160,0.9)';
+    X.fillText('AD = AB · sin θ₂',Math.max(20,ax-200),dy_d+10);
+    X.strokeStyle='rgba(100,220,160,0.3)';X.lineWidth=1;
+    X.beginPath();X.moveTo(Math.max(20,ax-20),dy_d+4);X.lineTo((ax+dx_d)/2-5,(ay+dy_d)/2);X.stroke();
+
+    const boxPad=30,boxY2=Math.max(h*0.7,dy_d+55),bh2=h-boxY2+5;
+    X.fillStyle='rgba(8,9,14,0.88)';X.beginPath();
+    if(X.roundRect)X.roundRect(boxPad-10,boxY2-15,w-2*boxPad+20,bh2+15,8);else X.rect(boxPad-10,boxY2-15,w-2*boxPad+20,bh2+15);
+    X.fill();
+
+    X.textAlign='left';const lh=26;let ty=boxY2;
+    X.font='14px "IBM Plex Mono",monospace';
+    X.fillStyle='rgba(255,255,255,0.5)';X.fillText('Both triangles share hypotenuse AB along the interface.',boxPad,ty);ty+=lh;
+    X.fillStyle='rgba(100,160,255,0.8)';X.fillText('BC = AB · sin θ₁  =  λ₁  =  v₁ / f',boxPad,ty);ty+=lh;
+    X.fillStyle='rgba(100,220,160,0.8)';X.fillText('AD = AB · sin θ₂  =  λ₂  =  v₂ / f',boxPad,ty);ty+=lh;
+    X.fillStyle='rgba(255,255,255,0.45)';X.fillText('Frequency f is the same in both media.   v = c / n ,  so  λ = c / (n · f) :',boxPad,ty);ty+=lh;
+    X.font='bold 15px "IBM Plex Mono",monospace';X.fillStyle='rgba(255,220,120,0.9)';
+    X.fillText('sin θ₁ / sin θ₂  =  λ₁ / λ₂  =  v₁ / v₂  =  (c / n₁) / (c / n₂)  =  n₂ / n₁',boxPad,ty);ty+=lh+4;
+    X.font='bold 18px "IBM Plex Mono",monospace';X.fillStyle='#7fdbaa';
+    X.fillText('⟹   n₁ sin θ₁   =   n₂ sin θ₂',boxPad,ty);
+    X.textAlign='start';
+  }
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+
+
+</body></html>

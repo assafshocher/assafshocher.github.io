@@ -49,7 +49,7 @@ def shell(page,title,body,math=False):
   'group':'Members of Assaf Shocher’s research group at the Technion.',
   'teaching':'Courses taught by Assaf Shocher at the Technion: Modern Computer Vision and Deep Deep Learning.',
   'about':'Biography, selected honors and grants, and contact information for Assaf Shocher.',
-  'other':'Tools and games: PPTimeline for PowerPoint animations, Imspect image comparison for macOS and Windows, PIA, Kubi cube coach, Three Together, Beam & Balance, Beam & Balance 3D, and Number Tower.'
+  'other':'Interactive Modern Computer Vision lecture demos, tools and games: PPTimeline for PowerPoint animations, Imspect image comparison for macOS and Windows, PIA, Kubi cube coach, Three Together, Beam & Balance, Beam & Balance 3D, and Number Tower.'
  }
  metadata=f'<meta name="description" content="{e(descriptions[page])}"><link rel="canonical" href="{canonical}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(descriptions[page])}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="website"><meta property="og:image" content="{site_url}assets/assaf.png">'
  if page=='home':
@@ -60,7 +60,8 @@ def shell(page,title,body,math=False):
  page_styles=''
  if page=='other':
   other_version=hashlib.sha256((root/'other'/'other.css').read_bytes()).hexdigest()[:10]
-  page_styles=f'<link rel="stylesheet" href="other.css?v={other_version}">'
+  gallery_version=hashlib.sha256((root/'other'/'demo-gallery.js').read_bytes()).hexdigest()[:10]
+  page_styles=f'<link rel="stylesheet" href="other.css?v={other_version}"><script type="module" src="demo-gallery.js?v={gallery_version}"></script>'
  html=f'''<!doctype html><html lang="en" data-page="{page}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{metadata}{analytics}<meta name="theme-color" content="#ffffff"><title>{e(title)}</title><link rel="icon" href="{prefix}favicon.ico?v={icon_version}" sizes="16x16 32x32 48x48 64x64 256x256" type="image/x-icon"><link rel="icon" href="{prefix}favicon.svg?v={icon_version}" sizes="any" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png?v={icon_version}" sizes="180x180"><link rel="stylesheet" href="{prefix}style.css?v={style_version}">{math_assets}{page_styles}<script defer src="{prefix}site.js?v={script_version}"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{prefix}index.html"><img class="brand-mark" src="{prefix}assets/a-mark.svg?v={icon_version}" alt="" aria-hidden="true" width="52" height="52">Assaf Shocher</a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" type="button">Menu</button><nav class="nav" id="main-nav" aria-label="Main navigation">{nav}</nav></div></header><main id="main" class="wrap">{body}</main><footer class="site-footer"><div class="wrap footer-inner"><span>Assaf Shocher · Technion</span></div></footer></body></html>'''
  dest=root/'index.html' if page=='home' else root/page/'index.html'
  dest.parent.mkdir(exist_ok=True)
@@ -185,13 +186,49 @@ def project_section(group):
   <a class="menu-return" href="#project-menu">Back to menu</a>
  </section>'''
 
+def mcv_gallery(topics):
+ filters=['<button type="button" data-topic="all" aria-pressed="true">All demos</button>']
+ cards=[]
+ for topic in topics:
+  topic_id=e(topic['id'])
+  label=e(topic['title'])
+  week=topic['week']
+  filters.append(f'<button type="button" data-topic="{topic_id}" aria-pressed="false">{label}</button>')
+  for demo in topic['demos']:
+   stem=demo['file']
+   href=demo.get('url', f'{site_url}mcv/resources/week{week}/{stem}.html')
+   cards.append(f'''<li data-topic="{topic_id}">
+    <a class="demo-card" href="{e(href)}">
+     <img src="../assets/other/mcv/{e(stem)}.webp" width="640" height="320" loading="lazy" alt="">
+     <div class="demo-copy"><span class="demo-topic">Lecture {week} · {label}</span>
+      <h3>{e(demo['title'])}</h3><p>{e(demo['description'])}</p>
+     </div>
+    </a></li>''')
+ return f'''<section class="project-section demo-section" id="mcv-demos" aria-labelledby="mcv-heading">
+  <header class="demo-header"><h2 id="mcv-heading">Modern Computer Vision lecture demos</h2>
+   <a href="{site_url}mcv/schedule.html">Course schedule</a></header>
+  <div class="demo-filters" role="group" aria-label="Filter lecture demos by topic" hidden>{''.join(filters)}</div>
+  <p class="visually-hidden" role="status" id="demo-count"></p>
+  <ul class="demo-grid">{''.join(cards)}</ul>
+  <a class="menu-return" href="#project-menu">Back to menu</a>
+ </section>'''
+
+mcv_topics=json.loads((root/'other'/'mcv-demos.json').read_text())
+mcv_count=sum(len(topic['demos']) for topic in mcv_topics)
 projects=json.loads((root/'other'/'projects.json').read_text())
 other=f'''<div class="simple-page other-page">
- <header class="page-heading"><h1>Other</h1><p>Tools, experiments, and games.</p></header>
+ <header class="page-heading"><h1>Other</h1><p>Tools, games, and interactive lecture demos.</p></header>
  <nav class="project-menu" id="project-menu" aria-label="Project menu" tabindex="-1">
   {''.join(project_menu_group(group) for group in projects)}
+  <a class="mcv-menu-link" href="#mcv-demos">
+   <span class="mcv-menu-copy"><strong>MCV lecture demos</strong><span>Explore {mcv_count} interactive demos from Modern Computer Vision</span></span>
+   <span class="mcv-menu-strip" aria-hidden="true">
+    <img src="../assets/other/mcv/wavefront_demo.webp" alt=""><img src="../assets/other/mcv/ft_explorer_2d.webp" alt=""><img src="../assets/other/mcv/optimizers_demo.webp" alt="">
+   </span>
+  </a>
  </nav>
  {''.join(project_section(group) for group in projects)}
+ {mcv_gallery(mcv_topics)}
 </div>'''
 shell('other','Other — Assaf Shocher',other)
 personal_about='''<section class="personal-about" aria-labelledby="personal-heading"><div class="personal-copy"><h2 id="personal-heading">Personal</h2><p>I’m happily married to Shira, an amazing physician, and a father to Noam, Itamar, and Noga. We live in Rehovot and love travelling and eating.</p></div><figure class="family-photo"><img src="../assets/family.png" alt="Our family by the Golden Gate Bridge" width="1438" height="1916" loading="lazy"><figcaption>Disclaimer: Noga wasn’t born yet when we took this photo, so I added her with AI.</figcaption></figure></section>'''
