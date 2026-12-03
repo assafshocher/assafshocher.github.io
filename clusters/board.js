@@ -847,7 +847,7 @@ const decode = (s) =>
   );
 async function openFeed(secret) {
   const url = new URL(feed);
-  url.searchParams.set("t", String(Math.floor(Date.now() / 300000)));
+  url.searchParams.set("t", String(Math.floor(Date.now() / 60000)));
   const r = await fetch(url, {
     referrerPolicy: "no-referrer",
     cache: "no-store",
@@ -893,13 +893,16 @@ function gate(message = "") {
 async function refresh() {
   if (busy) return;
   busy = true;
+  const requestedKey = key;
   try {
     if (onWebsite) {
       if (!key) {
         gate();
         return;
       }
-      board = await openFeed(key);
+      const snapshot = await openFeed(requestedKey);
+      if (key !== requestedKey) return;
+      board = snapshot;
       sessionStorage.setItem("lab-view-key", key);
       $("#actions").innerHTML = "<button data-lock>Lock</button>";
     } else {
@@ -925,13 +928,23 @@ async function refresh() {
     } else $("#stamp").append(" · Refresh failed");
   } finally {
     busy = false;
+    if (onWebsite && key && key !== requestedKey) void refresh();
   }
 }
-if (onWebsite) {
+function readAccessLink() {
   const p = new URLSearchParams(location.hash.slice(1));
   key = p.get("key") || sessionStorage.getItem("lab-view-key");
   if (location.hash)
     history.replaceState(null, "", location.pathname + location.search);
+}
+if (onWebsite) {
+  readAccessLink();
+  window.addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#key=")) {
+      readAccessLink();
+      void refresh();
+    }
+  });
 }
 await refresh();
 setInterval(
