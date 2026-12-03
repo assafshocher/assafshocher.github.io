@@ -139,13 +139,16 @@ html[data-page="other"] {
   min-width: 0;
   margin: 0;
 }
+.project-screenshot,
 .project-film video {
   display: block;
   width: 100%;
   height: auto;
-  background: #101820;
   border: 1px solid #d7dfe7;
   border-radius: 9px;
+}
+.project-film video {
+  background: #101820;
 }
 .project-film figcaption {
   margin-top: .4rem;

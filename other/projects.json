@@ -40,6 +40,23 @@
         }
       },
       {
+        "id": "nanotex",
+        "title": "NanoTex",
+        "url": "https://github.com/assafshocher/NanoTex",
+        "icon": "../assets/other/nanotex-icon.png",
+        "description": "Type a LaTeX equation and NanoTex copies the rendered image to your clipboard, ready to paste into a chat, slide, or document. Press Control–Shift–Space to bring it up over any app. It works offline and keeps your recent equations on your Mac.",
+        "links": [
+          ["Download for macOS", "https://github.com/assafshocher/NanoTex/releases/download/v1.2.1/NanoTex-1.2.1.dmg"],
+          ["GitHub source", "https://github.com/assafshocher/NanoTex"]
+        ],
+        "notes": ["macOS 12 or later · Apple Silicon and Intel"],
+        "screenshot": {
+          "src": "../assets/other/nanotex.png",
+          "alt": "NanoTex displays the LaTeX source for the Gaussian integral, its rendered equation, and an Image copied confirmation.",
+          "size": [992, 572]
+        }
+      },
+      {
         "id": "pia",
         "title": "PIA",
         "url": "../pia/",

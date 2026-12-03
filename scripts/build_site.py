@@ -49,7 +49,7 @@ def shell(page,title,body,math=False):
   'group':'Members of Assaf Shocher’s research group at the Technion.',
   'teaching':'Courses taught by Assaf Shocher at the Technion and the Weizmann Institute of Science, including Modern Computer Vision, Deep Deep Learning, and Deep Learning for Computer Vision.',
   'about':'Biography, selected honors and grants, and contact information for Assaf Shocher.',
-  'other':'Computer vision course demos, tools and games: PPTimeline for PowerPoint animations, Imspect image comparison for macOS and Windows, PIA, Kubi cube coach, Three Together, Beam & Balance, Beam & Balance 3D, and Number Tower.'
+  'other':'Computer vision course demos, tools and games: PPTimeline for PowerPoint animations, Imspect image comparison for macOS and Windows, NanoTex for LaTeX equations, PIA, Kubi cube coach, Three Together, Beam & Balance, Beam & Balance 3D, and Number Tower.'
  }
  metadata=f'<meta name="description" content="{e(descriptions[page])}"><link rel="canonical" href="{canonical}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(descriptions[page])}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="website"><meta property="og:image" content="{site_url}assets/assaf.png">'
  if page=='home':
@@ -190,6 +190,10 @@ def project_entry(project):
     <source src="{src}" type="video/mp4"><a href="{src}">Download the {title} video</a>
    </video><figcaption id="{slug}-video-caption">{e(video['caption'])}</figcaption>
   </figure>'''
+ elif project.get('screenshot'):
+  shot=project['screenshot']
+  width,height=shot['size']
+  figure=f'<img class="project-screenshot" src="{e(shot["src"])}" alt="{e(shot["alt"])}" width="{width}" height="{height}" loading="lazy">'
  return f'''<li id="{slug}" class="project-row" tabindex="-1">
   <div class="project-copy">
    <h3><a class="game-link" href="{e(project['url'])}">{project_icon(project)}<span>{title}</span></a></h3>
