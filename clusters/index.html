@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Assaf’s Lab Clusters</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./board.css">
+<script type="module" src="./board.js"></script>
+</head><body>
+<header><div class="headwrap"><a class="brand" href="./"><img src="./mark.svg" alt="">Assaf’s Lab Clusters</a><div id="actions"></div></div></header>
+<main><div id="access" role="status">Loading cluster readings…</div><div id="workspace" hidden>
+<div class="titlebar"><div><h1>Cluster monitor</h1><p id="stamp"></p></div><label class="clusterpick">Cluster <select id="cluster"><option value="all">Both clusters</option><option value="athena">Athena</option><option value="nebius">Nebius</option></select></label></div>
+<div id="stats" class="stats"></div>
+<nav aria-label="Cluster views"><button data-tab="gpus">GPU grid</button><button data-tab="jobs">Jobs</button><button data-tab="storage">Lab storage</button></nav>
+<div id="filters"></div><div id="content"></div>
+</div></main><dialog id="detail"><div id="dialog-content"></div><form method="dialog"><button>Close</button></form></dialog>
+</body></html>
