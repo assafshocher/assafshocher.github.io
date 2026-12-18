@@ -40,6 +40,23 @@
         }
       },
       {
+        "id": "clipshelf",
+        "title": "ClipShelf",
+        "url": "https://github.com/assafshocher/ClipShelf",
+        "icon": "../assets/other/clipshelf-icon.png",
+        "description": "A visual clipboard for Mac. Press Control–Option–V to bring up recent copies, click the one you want, then paste as usual. Edit text as notes, pin a live screen region, or open an image crop in Imspect.",
+        "links": [
+          ["Download for macOS", "https://github.com/assafshocher/ClipShelf/releases/download/v1.1.0/ClipShelf-1.1.0-macOS-arm64.zip"],
+          ["GitHub source", "https://github.com/assafshocher/ClipShelf"]
+        ],
+        "notes": ["macOS 14 or later · Apple silicon · Ad hoc signed, no Apple notarization"],
+        "screenshot": {
+          "src": "../assets/other/clipshelf.png",
+          "alt": "ClipShelf shows a drawing in the paste box above a note and a cropped detail from the drawing.",
+          "size": [1028, 796]
+        }
+      },
+      {
         "id": "nanotex",
         "title": "NanoTex",
         "url": "https://github.com/assafshocher/NanoTex",

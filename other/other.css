@@ -10,7 +10,7 @@ html[data-page="other"] {
 }
 .project-menu {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
   gap: 1rem;
   margin-bottom: 2.5rem;
 }
@@ -153,7 +153,7 @@ html[data-page="other"] {
 .project-film figcaption {
   margin-top: .4rem;
 }
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .project-menu {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: .7rem;
@@ -187,6 +187,8 @@ html[data-page="other"] {
     font-size: 5px;
     line-height: 6px;
   }
+}
+@media (max-width: 800px) {
   .project-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
