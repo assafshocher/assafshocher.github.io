@@ -57,6 +57,24 @@
         }
       },
       {
+        "id": "scrollshot",
+        "title": "ScrollShot",
+        "url": "https://github.com/assafshocher/ScrollShot",
+        "icon": "../assets/other/scrollshot-icon.png",
+        "description": "Capture a page that’s longer than your screen. Press ⌘⇧4, then S, and drag around the area you want. Scroll down to watch the preview grow. Press Return to save one long PNG or ⌘C to copy it.",
+        "links": [
+          ["Download for macOS", "https://github.com/assafshocher/ScrollShot/releases/download/v1.1.0/ScrollShot-1.1.0-macOS-arm64.zip"],
+          ["GitHub source", "https://github.com/assafshocher/ScrollShot"]
+        ],
+        "notes": ["macOS 14 or later · Apple silicon · Ad hoc signed, no Apple notarization", "Requires Screen Recording access. All stitching happens on your Mac."],
+        "video": {
+          "src": "../assets/other/scrollshot-1.1.mp4",
+          "poster": "../assets/other/scrollshot-poster.jpg",
+          "size": [1128, 876],
+          "caption": "ScrollShot in action · 0:10 · Six waveform plots in one screenshot."
+        }
+      },
+      {
         "id": "nanotex",
         "title": "NanoTex",
         "url": "https://github.com/assafshocher/NanoTex",
