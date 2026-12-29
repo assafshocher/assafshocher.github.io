@@ -16,6 +16,11 @@ scholar='https://scholar.google.co.il/citations?user=ndRmNK8AAAAJ'
 github='https://github.com/assafshocher'
 linkedin='https://www.linkedin.com/in/assaf-shocher-271424b7/'
 paths={
+ 'download':'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+ 'open':'<path d="M5 19 19 5M6 5h13v13"/>',
+ 'play':'<path fill="currentColor" stroke="none" d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z"/>',
+ 'arrow':'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+ 'expand':'<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
  'mail':'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
  'scholar':'<path d="m22 10-10-5L2 10l10 5 10-5ZM6 12v5c3 3 9 3 12 0v-5M22 10v6"/>',
  'github':'<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
@@ -60,8 +65,8 @@ def shell(page,title,body,math=False):
  page_styles=''
  if page=='other':
   other_version=hashlib.sha256((root/'other'/'other.css').read_bytes()).hexdigest()[:10]
-  gallery_version=hashlib.sha256((root/'other'/'demo-gallery.js').read_bytes()).hexdigest()[:10]
-  page_styles=f'<link rel="stylesheet" href="other.css?v={other_version}"><script type="module" src="demo-gallery.js?v={gallery_version}"></script>'
+  projects_version=hashlib.sha256((root/'other'/'projects.js').read_bytes()).hexdigest()[:10]
+  page_styles=f'<link rel="stylesheet" href="other.css?v={other_version}"><script type="module" src="projects.js?v={projects_version}"></script>'
  html=f'''<!doctype html><html lang="en" data-page="{page}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{metadata}{analytics}<meta name="theme-color" content="#ffffff"><title>{e(title)}</title><link rel="icon" href="{prefix}favicon.ico?v={icon_version}" sizes="16x16 32x32 48x48 64x64 256x256" type="image/x-icon"><link rel="icon" href="{prefix}favicon.svg?v={icon_version}" sizes="any" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png?v={icon_version}" sizes="180x180"><link rel="stylesheet" href="{prefix}style.css?v={style_version}">{math_assets}{page_styles}<script defer src="{prefix}site.js?v={script_version}"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{prefix}index.html"><img class="brand-mark" src="{prefix}assets/a-mark.svg?v={icon_version}" alt="" aria-hidden="true" width="52" height="52">Assaf Shocher</a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" type="button">Menu</button><nav class="nav" id="main-nav" aria-label="Main navigation">{nav}</nav></div></header><main id="main" class="wrap">{body}</main><footer class="site-footer"><div class="wrap footer-inner"><span>Assaf Shocher · Technion</span></div></footer></body></html>'''
  dest=root/'index.html' if page=='home' else root/page/'index.html'
  dest.parent.mkdir(exist_ok=True)
@@ -145,108 +150,122 @@ teaching='''<div class="simple-page"><header class="page-heading"><h1>Teaching</
  </div>
 </article></div>'''
 shell('teaching','Teaching — Assaf Shocher',teaching)
-def project_icon(project):
- if project.get('icon'):
-  return f'<img class="game-icon" src="{e(project["icon"])}" alt="" width="52" height="52">'
- return '<span class="game-icon number-tower-mark" aria-hidden="true"><span>1</span><span>2</span><span>3</span></span>'
-
-def menu_group(group_id, title, items):
- links=[f'<li><a href="{e(href)}">{icon}<span>{e(label)}</span></a></li>' for href, label, icon in items]
- return f'''<div class="menu-group menu-{e(group_id)}">
-   <a class="menu-heading" href="#{e(group_id)}">{e(title)}</a>
-   <ul>{''.join(links)}</ul>
-  </div>'''
-
-def project_menu_group(group):
- items=[('#'+project['id'], project.get('short_title', project['title']), project_icon(project))
-        for project in group['items']]
- return menu_group(group['id'], group['title'], items)
-
-def demo_url(demo, week):
- return demo.get('url', f"{site_url}mcv/resources/week{week}/{demo['file']}.html")
-
-def demo_menu_group(topics):
+def course_demos(topics):
  items=[]
  for topic in topics:
   for demo in topic['demos']:
-   icon=f'<img class="game-icon" src="../assets/other/mcv/icons/{e(demo["file"])}.png" alt="" width="40" height="40">'
-   items.append((demo_url(demo, topic['week']), demo['title'], icon))
- return menu_group('mcv-demos', 'Computer vision course demos', items)
+   stem=demo['file']
+   week=topic['week']
+   href=demo.get('url', f"{site_url}mcv/resources/week{week}/{stem}.html")
+   items.append({
+    **demo, 'id':stem, 'url':href, 'topic':topic['id'],
+    'lecture':f"Lecture {week} · {topic['title']}",
+    'icon':f'../assets/other/mcv/icons/{stem}.png',
+    'screenshot':{'src':f'../assets/other/mcv/{stem}.webp', 'size':[640,320], 'alt':''},
+    'links':[('Open demo',href),('Course schedule',site_url+'mcv/schedule.html')]
+   })
+ return {'id':'mcv-demos','title':'Course demos','items':items}
 
-def project_entry(project):
+def project_choice(project):
+ slug=e(project['id'])
+ if project.get('icon'):
+  mark=f'<img class="game-icon" src="{e(project["icon"])}" alt="" width="60" height="60">'
+ else:
+  mark='<span class="game-icon number-tower-mark" aria-hidden="true"><span>1</span><span>2</span><span>3</span></span>'
+ title=e(project.get('short_title',project['title']))
+ summary=f'<small>{e(project["summary"])}</small>' if project.get('summary') else ''
+ return f'''<a class="project-choice" id="pick-{slug}" href="#{slug}" data-topic="{e(project.get('topic',''))}">
+  {mark}<span>{title}{summary}</span>{icon('arrow')}
+ </a>'''
+
+def project_media(project):
  title=e(project['title'])
  slug=e(project['id'])
- links=''.join(f'<a class="paper-button" href="{e(url)}">{e(label)}</a>' for label,url in project.get('links', []))
- actions=f'<p class="project-actions">{links}</p>' if links else ''
- notes='<br>'.join(e(line) for line in project.get('notes', []))
- note=f'<p class="project-note">{notes}</p>' if notes else ''
- video=project.get('video')
- figure=''
- if video:
+ if project.get('video'):
+  video=project['video']
   src=e(video['src'])
   width,height=video['size']
-  figure=f'''<figure class="project-film">
-   <video controls playsinline preload="none" width="{width}" height="{height}" poster="{e(video['poster'])}" aria-label="{title} walkthrough" aria-describedby="{slug}-video-caption">
+  caption=e(video['caption'])
+  duration=re.search(r'\d+:\d\d',caption)
+  time=f'<span class="duration">{duration[0]}</span>' if duration else ''
+  return f'''<figure class="project-media">
+   <video controls playsinline preload="none" width="{width}" height="{height}" poster="{e(video['poster'])}" aria-label="{title} walkthrough" aria-describedby="{slug}-caption">
     <source src="{src}" type="video/mp4"><a href="{src}">Download the {title} video</a>
-   </video><figcaption id="{slug}-video-caption">{e(video['caption'])}</figcaption>
+   </video>
+   <button class="play-film" type="button" aria-label="Play {title} walkthrough" title="{caption}" hidden><span>{icon('play')}</span>{time}</button>
+   <figcaption class="visually-hidden" id="{slug}-caption">{caption}</figcaption>
   </figure>'''
- elif project.get('screenshot'):
-  shot=project['screenshot']
-  width,height=shot['size']
-  figure=f'<img class="project-screenshot" src="{e(shot["src"])}" alt="{e(shot["alt"])}" width="{width}" height="{height}" loading="lazy">'
- return f'''<li id="{slug}" class="project-row" tabindex="-1">
-  <div class="project-copy">
-   <h3><a class="game-link" href="{e(project['url'])}">{project_icon(project)}<span>{title}</span></a></h3>
-   <p>{e(project['description'])}</p>{actions}{note}
-  </div>{figure}
- </li>'''
+ if not project.get('screenshot'):
+  return ''
+ shot=project['screenshot']
+ width,height=shot['size']
+ img=f'<img src="{e(shot["src"])}" alt="{e(shot["alt"])}" width="{width}" height="{height}" loading="lazy">'
+ if 'topic' in project:
+  return f'<a class="project-media" href="{e(project["url"])}" aria-label="Open {title} demo">{img}</a>'
+ return f'''<a class="project-media enlarge" href="{e(shot["src"])}" aria-label="Enlarge {title} screenshot">
+   {img}<span>{icon('expand')}</span>
+  </a>'''
+
+def project_action(label,url):
+ glyph='github' if label.startswith('GitHub') else 'download' if label.startswith('Download') else 'open'
+ text=e(label).replace('Download for ', '<span class="action-detail">Download for </span>').replace('GitHub source','GitHub<span class="action-detail"> source</span>')
+ return f'<a class="action-{glyph}" href="{e(url)}" aria-label="{e(label)}">{icon(glyph)}<span>{text}</span></a>'
+
+def project_entry(project, group_id):
+ slug=e(project['id'])
+ default='Play game' if group_id=='games' else 'Open project'
+ links=project.get('links',[(default,project['url'])])
+ actions=''.join(project_action(label,url) for label,url in links)
+ notes='<br>'.join(e(line) for line in project.get('notes', []))
+ note=f'<p class="project-note">{notes}</p>' if notes else ''
+ lecture=f'<p class="lecture">{e(project["lecture"])}</p>' if 'lecture' in project else ''
+ return f'''<article id="{slug}" class="project-entry">
+  {project_media(project)}
+  <h2><a href="{e(project['url'])}">{e(project['title'])}</a></h2>
+  {lecture}<p class="description">{e(project['description'])}</p>
+  <div class="project-actions">{actions}</div>{note}
+ </article>'''
 
 def project_section(group):
  slug=e(group['id'])
- entries='\n'.join(project_entry(project) for project in group['items'])
- return f'''<section class="project-section" id="{slug}" aria-labelledby="{slug}-heading">
-  <h2 id="{slug}-heading">{e(group['title'])}</h2>
-  <ul class="project-list">{entries}</ul>
-  <a class="menu-return" href="#project-menu">Back to menu</a>
+ choices=''.join(project_choice(item) for item in group['items'])
+ entries=''.join(project_entry(item,group['id']) for item in group['items'])
+ filters=''
+ if slug=='mcv-demos':
+  options=''.join(f'<option value="{e(topic["id"])}">{e(topic["title"])}</option>' for topic in mcv_topics)
+  filters=f'<select aria-label="Filter computer vision demos by topic" hidden><option value="">All computer vision topics</option>{options}</select>'
+ return f'''<section class="project-section" id="{slug}" aria-labelledby="category-{slug}">
+  <div class="project-index">{filters}
+   <nav class="project-list" aria-label="{e(group["title"])}">{choices}</nav>
+  </div>
+  <div class="project-stage">
+   <div class="project-pager" hidden>
+    <span aria-hidden="true"></span>
+    <button type="button" aria-label="Previous project" data-step="-1">{icon('arrow')}</button>
+    <button type="button" aria-label="Next project" data-step="1">{icon('arrow')}</button>
+   </div>
+   {entries}
+  </div>
  </section>'''
 
-def mcv_gallery(topics):
- filters=['<button type="button" data-topic="all" aria-pressed="true">All demos</button>']
- cards=[]
- for topic in topics:
-  topic_id=e(topic['id'])
-  label=e(topic['title'])
-  week=topic['week']
-  filters.append(f'<button type="button" data-topic="{topic_id}" aria-pressed="false">{label}</button>')
-  for demo in topic['demos']:
-   stem=demo['file']
-   href=demo_url(demo, week)
-   cards.append(f'''<li data-topic="{topic_id}">
-    <a class="demo-card" href="{e(href)}">
-     <img src="../assets/other/mcv/{e(stem)}.webp" width="640" height="320" loading="lazy" alt="">
-     <div class="demo-copy"><span class="demo-topic">Lecture {week} · {label}</span>
-      <h3>{e(demo['title'])}</h3><p>{e(demo['description'])}</p>
-     </div>
-    </a></li>''')
- return f'''<section class="project-section demo-section" id="mcv-demos" aria-labelledby="mcv-heading">
-  <header class="demo-header"><h2 id="mcv-heading">Computer vision course demos</h2>
-   <a href="{site_url}mcv/schedule.html">Course schedule</a></header>
-  <div class="demo-filters" role="group" aria-label="Filter lecture demos by topic" hidden>{''.join(filters)}</div>
-  <p class="visually-hidden" role="status" id="demo-count"></p>
-  <ul class="demo-grid">{''.join(cards)}</ul>
-  <a class="menu-return" href="#project-menu">Back to menu</a>
- </section>'''
+def category(group):
+ slug=e(group['id'])
+ return f'<a href="#{slug}" id="category-{slug}">{e(group["title"])}<span>{len(group["items"])}</span></a>'
 
 mcv_topics=json.loads((root/'other'/'mcv-demos.json').read_text())
 projects=json.loads((root/'other'/'projects.json').read_text())
+projects.append(course_demos(mcv_topics))
 other=f'''<div class="simple-page other-page">
- <header class="page-heading"><h1>Other</h1><p>Tools, games, and interactive lecture demos.</p></header>
- <nav class="project-menu" id="project-menu" aria-label="Project menu" tabindex="-1">
-  {''.join(project_menu_group(group) for group in projects)}
-  {demo_menu_group(mcv_topics)}
- </nav>
+ <header class="page-heading" id="project-menu">
+  <h1>Other projects<svg class="flight" viewBox="0 0 146 52" aria-hidden="true">
+   <path d="M2 34C30 54 77 37 66 17S29 33 63 40Q82 45 109 21" stroke="#7aa5b2" stroke-width="1.7" fill="none" stroke-dasharray="4 5" stroke-linecap="round"/>
+   <g><path d="M101 12 144 3 116 21Z" fill="#92bfca"/><path d="M116 21 144 3 117 32Z" fill="#365b6b"/><path d="M120 23 144 3 134 36Z" fill="#568a9d"/></g>
+  </svg></h1>
+  <nav class="categories" aria-label="Project categories">{''.join(category(group) for group in projects)}</nav>
+ </header>
  {''.join(project_section(group) for group in projects)}
- {mcv_gallery(mcv_topics)}
+ <p class="visually-hidden" role="status" id="project-status"></p>
+ <dialog class="image-viewer" aria-label="Screenshot"><button aria-label="Close screenshot" type="button">{icon('close')}</button><img alt=""></dialog>
 </div>'''
 shell('other','Other — Assaf Shocher',other)
 personal_about='''<section class="personal-about" aria-labelledby="personal-heading"><div class="personal-copy"><h2 id="personal-heading">Personal</h2><p>I’m happily married to Shira, an amazing physician, and a father to Noam, Itamar, and Noga. We live in Rehovot and love travelling and eating.</p></div><figure class="family-photo"><img src="../assets/family.png" alt="Our family by the Golden Gate Bridge" width="1438" height="1916" loading="lazy"><figcaption>Disclaimer: Noga wasn’t born yet when we took this photo, so I added her with AI.</figcaption></figure></section>'''

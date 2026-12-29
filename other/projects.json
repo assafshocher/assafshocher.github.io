@@ -4,7 +4,28 @@
     "title": "Tools",
     "items": [
       {
+        "id": "imspect",
+        "summary": "Image comparison",
+        "title": "Imspect",
+        "url": "https://github.com/assafshocher/Imspect",
+        "icon": "../assets/other/imspect-icon.png",
+        "description": "Compare images with split, flicker, and wipe views. Inspect pixel values, histograms, and quality metrics as you edit.",
+        "links": [
+          ["Download for macOS", "../assets/Imspect-0.2.2.dmg"],
+          ["Download for Windows", "https://github.com/assafshocher/Imspect/releases/download/v0.3.1-windows/Imspect-0.3.1-Windows-x64-Setup.exe"],
+          ["GitHub source", "https://github.com/assafshocher/Imspect"]
+        ],
+        "notes": ["macOS 13+ (Apple silicon) · Windows 10 or 11 (x64)"],
+        "video": {
+          "src": "../assets/imspect-usage-v3.mp4",
+          "poster": "../assets/imspect-usage-poster-v3.jpg",
+          "size": [1920, 1080],
+          "caption": "Imspect in action · 1:20 · split, flicker, wipe, and editing"
+        }
+      },
+      {
         "id": "pptimeline",
+        "summary": "PowerPoint animation",
         "title": "PPTimeline",
         "url": "https://github.com/assafshocher/pptimeline",
         "icon": "../assets/pptimeline-icon.png",
@@ -21,26 +42,8 @@
         }
       },
       {
-        "id": "imspect",
-        "title": "Imspect",
-        "url": "https://github.com/assafshocher/Imspect",
-        "icon": "../assets/other/imspect-icon.png",
-        "description": "A desktop app for inspecting and comparing images on macOS and Windows. Synchronized split, flicker, and wipe views; pixel values, quality metrics, histograms, and image editing.",
-        "links": [
-          ["Download for macOS", "../assets/Imspect-0.2.2.dmg"],
-          ["Download for Windows", "https://github.com/assafshocher/Imspect/releases/download/v0.3.1-windows/Imspect-0.3.1-Windows-x64-Setup.exe"],
-          ["GitHub source", "https://github.com/assafshocher/Imspect"]
-        ],
-        "notes": ["macOS 13 or later · Apple Silicon", "Windows 10 or 11 · x64"],
-        "video": {
-          "src": "../assets/imspect-usage-v3.mp4",
-          "poster": "../assets/imspect-usage-poster-v3.jpg",
-          "size": [1920, 1080],
-          "caption": "Imspect in action · 1:20 · split, flicker, wipe, and editing"
-        }
-      },
-      {
         "id": "clipshelf",
+        "summary": "Visual clipboard",
         "title": "ClipShelf",
         "url": "https://github.com/assafshocher/ClipShelf",
         "icon": "../assets/other/clipshelf-icon.png",
@@ -58,6 +61,7 @@
       },
       {
         "id": "scrollshot",
+        "summary": "Scrolling screenshots",
         "title": "ScrollShot",
         "url": "https://github.com/assafshocher/ScrollShot",
         "icon": "../assets/other/scrollshot-icon.png",
@@ -76,6 +80,7 @@
       },
       {
         "id": "nanotex",
+        "summary": "LaTeX to image",
         "title": "NanoTex",
         "url": "https://github.com/assafshocher/NanoTex",
         "icon": "../assets/other/nanotex-icon.png",
@@ -93,6 +98,7 @@
       },
       {
         "id": "pia",
+        "summary": "Research workspace",
         "title": "PIA",
         "url": "../pia/",
         "icon": "../assets/other/pia-icon.png",
@@ -101,7 +107,7 @@
           ["Try the demo", "../pia/"],
           ["GitHub", "https://github.com/assafshocher/PIA"]
         ],
-        "notes": ["The demo uses fictional data; edits stay in your browser."],
+        "notes": ["The demo uses fictional data. Edits stay in your browser."],
         "video": {
           "src": "../assets/other/pia.mp4",
           "poster": "../assets/other/pia.jpg",
@@ -117,22 +123,35 @@
     "items": [
       {
         "id": "kubi",
+        "summary": "Rubik’s Cube coach",
         "title": "Kubi · Little Cube Coach",
         "short_title": "Kubi",
         "url": "../kubi/",
         "icon": "../kubi/favicon.svg",
+        "screenshot": {
+          "src": "../assets/other/kubi.jpg",
+          "alt": "Kubi highlights a white edge on a cube and asks where the white square is.",
+          "size": [1280, 720]
+        },
         "description": "A picture-led Rubik’s Cube guide for kids, with a rotating 3D cube, slow repeating moves, and one-step-at-a-time controls. English and Hebrew."
       },
       {
         "id": "three-together",
+        "summary": "Two-player puzzles",
         "title": "Three Together · שלושה ביחד",
         "short_title": "Three Together",
         "url": "https://assafshocher.github.io/three_together/",
         "icon": "../three_together/favicon.svg",
+        "screenshot": {
+          "src": "../assets/other/three-together.jpg",
+          "alt": "Three Together’s first puzzle room, with three children navigating a tiled garden to collect stars.",
+          "size": [1280, 720]
+        },
         "description": "58 cooperative puzzle rooms for two players sharing one keyboard."
       },
       {
         "id": "beam-and-balance",
+        "summary": "Mirrors and prisms",
         "title": "Beam & Balance",
         "url": "https://assafshocher.github.io/beam_and_balance/",
         "icon": "../assets/beam-and-balance-icon.svg",
@@ -146,6 +165,7 @@
       },
       {
         "id": "beam-and-balance-3d",
+        "summary": "3D optics playground",
         "title": "Beam & Balance 3D",
         "url": "https://assafshocher.github.io/beam_and_balance_3d/",
         "icon": "../assets/other/beam-and-balance-3d-icon.svg",
@@ -159,6 +179,7 @@
       },
       {
         "id": "number-tower",
+        "summary": "Mental math",
         "title": "Number Tower",
         "url": "https://assafshocher.github.io/number_tower/",
         "description": "Catch falling number blocks in your basket, then stack them to hit the target exactly. Negative blocks bring the tower back down.",
