@@ -230,6 +230,7 @@ def project_section(group):
  slug=e(group['id'])
  choices=''.join(project_choice(item) for item in group['items'])
  entries=''.join(project_entry(item,group['id']) for item in group['items'])
+ prompt={'tools':'Choose a tool','games':'Choose a game','mcv-demos':'Choose a demo'}.get(slug,'Choose a project')
  filters=''
  if slug=='mcv-demos':
   options=''.join(f'<option value="{e(topic["id"])}">{e(topic["title"])}</option>' for topic in mcv_topics)
@@ -239,6 +240,11 @@ def project_section(group):
    <nav class="project-list" aria-label="{e(group["title"])}">{choices}</nav>
   </div>
   <div class="project-stage">
+   <p class="project-prompt" hidden>
+    <svg viewBox="0 0 64 36" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <path d="M61 25Q31 34 4 9M5 22 4 9l14-1"/>
+    </svg>{prompt}
+   </p>
    <div class="project-pager" hidden>
     <span aria-hidden="true"></span>
     <button type="button" aria-label="Previous project" data-step="-1">{icon('arrow')}</button>

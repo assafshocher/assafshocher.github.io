@@ -7,10 +7,12 @@ const target = link => document.getElementById(link.hash.slice(1));
 const current = list => list.querySelector('[aria-selected="true"]');
 const available = list => [...list.querySelectorAll('a:not([hidden])')];
 
-function selectTab(tab) {
-  for (const link of tab.parentElement.children) {
+function selectTab(list, tab) {
+  // A category can be open before an item is selected. Keep its list reachable.
+  const focusable = tab || list.querySelector('a:not([hidden])');
+  for (const link of list.children) {
     link.setAttribute('aria-selected', link === tab);
-    link.tabIndex = link === tab ? 0 : -1;
+    link.tabIndex = link === focusable ? 0 : -1;
     target(link).hidden = link !== tab;
   }
 }
@@ -61,47 +63,56 @@ function choose(link, updateURL = true) {
     ? link : document.getElementById('category-' + link.closest('section').id);
   const section = target(category);
   const list = section.querySelector('.project-list');
-  const choice = link === category ? current(list) : link;
-  if (choice.hidden) {
-    section.querySelector('select').value = '';
+  const choice = link === category ? null : link;
+  const filter = section.querySelector('select');
+  if (filter && (section.hidden || choice?.hidden)) {
+    filter.value = '';
     for (const item of list.children) item.hidden = false;
   }
 
-  const article = target(choice);
+  const article = choice && target(choice);
   for (const video of page.querySelectorAll('video')) {
-    if (!article.contains(video)) video.pause();
+    if (!article?.contains(video)) video.pause();
   }
   const previous = current(list);
-  if (previous !== choice && updateURL && !section.hidden && !previous.hidden) {
+  if (choice && previous && previous !== choice && updateURL && !section.hidden && !previous.hidden) {
     choice.style.setProperty('--from-x', (previous.offsetLeft - choice.offsetLeft) + 'px');
     choice.style.setProperty('--from-y', (previous.offsetTop - choice.offsetTop) + 'px');
-  } else {
+  } else if (choice) {
     choice.style.removeProperty('--from-x');
     choice.style.removeProperty('--from-y');
   }
-  selectTab(category);
-  selectTab(choice);
-  reveal(choice, updateURL);
+
+  selectTab(categories, category);
+  selectTab(list, choice);
   const items = available(list);
+  const prompt = section.querySelector('.project-prompt');
   const pager = section.querySelector('.project-pager');
-  pager.hidden = items.length < 2;
-  pager.querySelector('span').textContent = (items.indexOf(choice) + 1) + ' / ' + items.length;
-  page.querySelector('#project-status').textContent = article.querySelector('h2').textContent;
-  if (updateURL && location.hash !== choice.hash) {
-    history.replaceState(null, '', choice.hash);
+  prompt.hidden = Boolean(choice);
+  pager.hidden = !choice || items.length < 2;
+  if (choice) {
+    reveal(choice, updateURL);
+    pager.querySelector('span').textContent = (items.indexOf(choice) + 1) + ' / ' + items.length;
+  } else {
+    list.scrollLeft = 0;
+  }
+  page.querySelector('#project-status').textContent = (article?.querySelector('h2') || prompt).textContent.trim();
+  if (updateURL && location.hash !== link.hash) {
+    history.replaceState(null, '', link.hash);
   }
 }
 
 function showFromHash() {
   const link = [...page.querySelectorAll('[role="tab"]')].find(tab => tab.hash === location.hash);
-  choose(link || categories.firstElementChild, false);
+  // Keep a featured project on the landing page, but honor category-only links.
+  choose(link || page.querySelector('.project-choice'), false);
 }
 
 function orientLists() {
   for (const section of sections) {
     const list = section.querySelector('.project-list');
     list.setAttribute('aria-orientation', compact.matches ? 'horizontal' : 'vertical');
-    if (!section.hidden) reveal(current(list), false);
+    if (!section.hidden && current(list)) reveal(current(list), false);
   }
 }
 
@@ -109,7 +120,7 @@ setupTabs(categories);
 for (const section of sections) {
   const list = section.querySelector('.project-list');
   setupTabs(list);
-  selectTab(list.firstElementChild);
+  selectTab(list, null);
   const stage = section.querySelector('.project-stage');
   function step(direction) {
     const choices = available(list);
@@ -141,7 +152,8 @@ for (const section of sections) {
       for (const choice of list.children) {
         choice.hidden = filter.value !== '' && choice.dataset.topic !== filter.value;
       }
-      choose(current(list).hidden ? available(list)[0] : current(list));
+      const selected = current(list);
+      choose(selected && !selected.hidden ? selected : current(categories));
     });
   }
 }
